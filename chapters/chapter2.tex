@@ -1,0 +1,144 @@
+%========================================================================================================
+% CHAPITRE 2 — Étude de l'existant et analyse des besoins
+%========================================================================================================
+\chapter{Étude de l'existant et analyse \\des besoins}
+
+\section{Présentation du réseau RINAM}
+
+Le \textbf{Réseau IP de la Navigation Aérienne Marocaine \ac{RINAM}} constitue l'infrastructure
+nationale de communication reliant les deux centres de contrôle aérien, les aéroports
+ainsi que les principaux sites techniques de l'Office National des Aéroports.
+Il assure le transport des données nécessaires à l'exploitation des systèmes de navigation
+aérienne et garantit une communication fiable entre les différentes entités du réseau.
+
+Conçu pour répondre aux exigences élevées de disponibilité, de sécurité et de performance
+imposées par les services de la navigation aérienne, le réseau RINAM s'appuie sur une architecture
+IP moderne intégrant des équipements de niveau opérateur, notamment des routeurs et commutateurs
+Cisco exécutant le système d'exploitation \textit{Cisco IOS XE}. Cette infrastructure permet le
+transport des différents flux opérationnels tout en assurant une haute résilience grâce à la
+redondance des liaisons et des équipements.
+
+Dans le cadre du présent stage, le réseau RINAM constitue le support de l'étude menée sur
+l'automatisation des opérations d'exploitation et de supervision. La première étape du projet
+consiste à analyser son architecture afin de comprendre l'organisation des équipements, leurs
+modes d'interconnexion ainsi que les mécanismes de gestion mis en œuvre avant le développement
+de la solution d'automatisation basée sur \textit{GuestShell}.
+
+\subsection{Architecture générale du réseau RINAM}
+
+Le réseau RINAM est organisé selon une architecture distribuée reliant les deux centres
+de contrôle régionaux, les aéroports, les sites RADAR et les antennes avancées.
+Comme l'illustre la figure~\ref{fig:architecture_globale}, cette architecture permet d'assurer
+l'échange sécurisé des informations nécessaires au fonctionnement des systèmes de surveillance,
+de communication, de la messagerie aéronotique et de contrôle du trafic aérien.
+
+Les différents centres régionaux, tours de contrôle et plateformes aéroportuaires sont
+raccordés au réseau central à travers des équipements Cisco assurant les fonctions de
+routage et de commutation. Cette architecture permet l'échange des informations nécessaires
+au fonctionnement des systèmes de navigation aérienne, tout en garantissant un niveau élevé
+de disponibilité grâce à la redondance des équipements et des liaisons.
+
+Le RINAM transporte les flux de communication entre les différents systèmes opérationnels
+de l'ONDA et constitue le support des services de supervision, de maintenance et d'administration
+des équipements réseau. Dans le cadre du présent stage, cette infrastructure représente
+l'environnement de déploiement de la solution d'automatisation développée pour les équipements
+Cisco IOS XE utilisant l'environnement \textit{GuestShell}. L'étude de cette architecture permet
+ainsi d'identifier les équipements concernés ainsi que leur positionnement dans le réseau avant
+la mise en œuvre des scripts d'automatisation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/architecture_globale.png}
+    \caption{Architecture globale du réseau RINAM.}
+    \label{fig:architecture_globale}
+\end{figure}
+
+\subsubsection{Architecture du CRCSNA Casablanca}
+
+Le CRCSNA de Casablanca dispose d'une architecture réseau hiérarchisée reposant
+sur plusieurs couches d'équipements Cisco, comme le montre la figure~\ref{fig:architecture_crcsna_casa}.
+
+Au cœur de l'architecture se trouvent deux commutateurs \textit{Core}, notés
+\texttt{ACC\_CORE\_A1} et \texttt{ACC\_CORE\_B2}, fonctionnant de manière redondante
+afin d'assurer la continuité de service. Ces équipements constituent le point central
+d'interconnexion entre les différents segments du réseau.
+
+En amont du cœur de réseau, deux commutateurs de distribution \texttt{ACC\_L3SW\_A1}
+\\et \texttt{ACC\_L3SW\_B2} assurent le routage entre les différents réseaux locaux ainsi
+que la connexion vers les pare-feu \texttt{ACC\_FW\_A1} et \texttt{ACC\_FW\_B2},
+chargés de sécuriser les communications avec les réseaux externes.
+
+En aval, plusieurs commutateurs d'accès \texttt{ACC\_AccS\_A1}, \texttt{ACC\_AccS\_B2}
+et \texttt{ACC\_AccS\_C3} distribuent la connectivité vers les différents équipements
+utilisateurs et les réseaux opérationnels. Des commutateurs dédiés \texttt{ACC\_AccV\_A1},
+\texttt{ACC\_AccV\_B2}, \texttt{ACC\_AccV\_C3} \\et \texttt{ACC\_AccV\_D4} complètent cette
+architecture pour répondre aux besoins de segmentation des différents services.
+
+Cette organisation hiérarchique facilite l'administration du réseau, améliore sa résilience
+grâce à la redondance des équipements critiques et permet de limiter l'impact d'une éventuelle
+défaillance sur le fonctionnement global du centre. Les équipements Cisco IOS XE présents dans
+cette architecture constituent le périmètre d'étude du présent stage, sur lesquels seront déployées
+les fonctionnalités d'automatisation basées sur \textit{GuestShell} afin de simplifier les opérations
+de supervision et de validation de la connectivité.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/architecture_ccr_casa.png}
+    \caption{Architecture au sein du CRCSNA Casablanca.}
+    \label{fig:architecture_crcsna_casa}
+\end{figure}
+
+\subsection{Équipements Cisco déployés}
+
+Le réseau RINAM s'appuie sur une infrastructure composée de plusieurs catégories
+d'équipements réseau assurant les fonctions de routage, de commutation, de sécurité
+et d'interconnexion avec les systèmes de télécommunication. Les principaux équipements
+rencontrés au sein de l'architecture sont présentés dans le tableau~\ref{tab:equipements_cisco_rinam}.
+
+\begin{table}[H]
+  \centering
+  \rowcolors{2}{lightgray}{white}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \rowcolor{primary!40}
+    \textbf{Équipement} & \textbf{Description} \\
+    \midrule
+    Routeur ASR 1006 &
+    Routeur de cœur de réseau (\textit{Aggregation Services Router}) destiné
+    aux environnements opérateurs. Il assure le routage IP haut débit,
+    la haute disponibilité et l'interconnexion des principaux sites du réseau RINAM. \\
+
+    Routeur ISR 3945 &
+    Routeur de services intégrés (\textit{Integrated Services Router}) assurant
+    les fonctions de routage, de sécurité et de connectivité WAN pour les sites opérationnels. \\
+
+    Routeur ISR 4451 &
+    Routeur de nouvelle génération offrant des performances accrues, intégrant
+    les services réseau, la sécurité et les fonctionnalités d'automatisation sous Cisco IOS XE. \\
+
+    Switch Cisco Catalyst 3850 &
+    Commutateur multicouche (Layer 2/Layer 3) utilisé pour l'agrégation et la
+    distribution du trafic réseau. Il assure également le routage inter-VLAN et
+    l'alimentation PoE de certains équipements. \\
+
+    Passerelles TOPEX &
+    Passerelles de télécommunication permettant l'interconnexion entre les réseaux
+    IP et les réseaux de téléphonie ou de radiocommunication utilisés dans les services
+    de navigation aérienne. \\
+
+    Pare-feu ASA 5545 &
+    Pare-feu Cisco ASA assurant la protection du réseau grâce au filtrage des flux,
+    au contrôle d'accès, aux VPN et aux mécanismes de sécurité périmétrique. \\
+
+    Pare-feu FORCEPOINT 3401 &
+    Pare-feu de nouvelle génération (NGFW) assurant l'inspection approfondie des paquets,
+    le contrôle applicatif et la protection contre les menaces avancées. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Principaux équipements déployés au sein du réseau RINAM.}
+  \label{tab:equipements_cisco_rinam}
+\end{table}
+
+\subsection{Organisation logique du réseau}
+
+\subsection{Gestion et supervision des équipements}
