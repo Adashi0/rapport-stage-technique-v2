@@ -1,0 +1,30 @@
+% !TEX program = xelatex
+\documentclass[12pt, a4paper, oneside]{report}
+
+\input{preamble}
+
+\begin{document}
+
+\includepdf[pages=-]{pdg/page_de_garde.pdf}
+\onehalfspacing
+
+% ---- Front matter ----
+\input{front/dedication}
+\input{front/remerciements}
+\input{front/resume}
+\input{front/abstract}
+\input{front/acronymes}
+\input{front/toc}
+
+% ---- Introduction générale ----
+\input{intro}
+
+% ---- Chapters ----
+\include{chapters/chapter1}
+\include{chapters/chapter2}
+% \include{chapters/chapter3}
+% \include{chapters/chapter4}
+% \include{chapters/chapter5}
+% \include{chapters/conclusion}
+
+\end{document}
