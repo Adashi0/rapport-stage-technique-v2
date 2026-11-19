@@ -1,0 +1,165 @@
+%---------------------------------------------------------------------
+% ENCODAGE & LANGUE
+%---------------------------------------------------------------------
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{french}
+\setotherlanguage[numerals=maghrib]{arabic}
+\newfontfamily\arabicfont[Script=Arabic]{Amiri} % ou Arial, Times New Roman
+
+%---------------------------------------------------------------------
+% MISE EN PAGE
+%---------------------------------------------------------------------
+\usepackage[
+  top=2.5cm, bottom=2.5cm,
+  left=2.5cm,  right=2.5cm,
+  headheight=15pt
+]{geometry}
+
+%---------------------------------------------------------------------
+% COULEURS
+%---------------------------------------------------------------------
+\usepackage{xcolor}
+\definecolor{primary}{RGB}{18, 62, 107}
+\definecolor{secondary}{RGB}{37, 102, 155}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{darkgray}{RGB}{60, 60, 60}
+\definecolor{codegreen}{RGB}{0, 128, 0}
+\definecolor{codepurple}{RGB}{128, 0, 128}
+
+%---------------------------------------------------------------------
+% GRAPHIQUES & FIGURES
+%---------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{pdfpages}
+\usepackage{pgfplots}
+\usepackage{pgfgantt}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, shadows}
+
+%---------------------------------------------------------------------
+% TABLEAUX
+%---------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage{tabularx}
+
+%---------------------------------------------------------------------
+% EN-TÊTES & PIEDS DE PAGE
+%---------------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{primary}{\leftmark}}
+\fancyhead[R]{\small\textcolor{darkgray}{Rapport PFA}}
+\fancyfoot[C]{\thepage}
+\fancyfoot[R]{\small\textcolor{darkgray}{AIAC - IESCA 07}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+%---------------------------------------------------------------------
+% TABLE DES MATIÈRES
+%---------------------------------------------------------------------
+\usepackage{tocloft}
+\renewcommand{\cftchapfont}{\bfseries\color{primary}}
+\renewcommand{\cftsecfont}{\color{darkgray}}
+\setlength{\cftbeforechapskip}{6pt}
+
+%---------------------------------------------------------------------
+% CODE SOURCE
+%---------------------------------------------------------------------
+\usepackage{listings}
+\lstset{
+  backgroundcolor=\color{lightgray},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{codegreen}\itshape,
+  stringstyle=\color{codepurple},
+  numberstyle=\tiny\color{darkgray},
+  numbers=left,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{primary},
+  breaklines=true,
+  captionpos=b,
+  tabsize=2,
+  showstringspaces=false
+}
+
+%---------------------------------------------------------------------
+% HYPERLIENS
+%---------------------------------------------------------------------
+\usepackage[
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=secondary,
+  urlcolor=primary,
+  pdftitle={Rapport PFA},
+  pdfauthor={Youssef BEN ABBOU},
+  pdfsubject={Projet de Fin d'Année}
+]{hyperref}
+
+%---------------------------------------------------------------------
+% DIVERS
+%---------------------------------------------------------------------
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{amsmath, amssymb}
+\usepackage{acronym}
+\usepackage{pifont}
+\usepackage{mdframed}
+\usepackage{lipsum} % texte lorem ipsum
+
+%---------------------------------------------------------------------
+% TITRES DE CHAPITRES & SECTIONS
+%---------------------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{primary}}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primary}}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{darkgray}}
+  {\thesubsection}{1em}{}
+
+%---------------------------------------------------------------------
+% ENVIRONNEMENT "REMARQUE"
+%---------------------------------------------------------------------
+\newmdenv[
+  linecolor=primary,
+  backgroundcolor=primary!5,
+  linewidth=2pt,
+  topline=false, rightline=false, bottomline=false,
+  innerleftmargin=10pt
+]{remarque}
+
+%---------------------------------------------------------------------
+% CADRE DE PAGE (arrière-plan)
+%---------------------------------------------------------------------
+\usepackage[pages=some]{background}
+\backgroundsetup{
+  scale   = 1,
+  angle   = 0,
+  opacity = 1,
+  contents = {
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[color=primary, line width=1.2pt]
+        ($(current page.south west) + (2cm, 2cm)$)
+        rectangle
+        ($(current page.north east) - (2cm, 2cm)$);
+    \end{tikzpicture}
+  }
+}
