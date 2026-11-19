@@ -1,0 +1,309 @@
+%========================================================================================================
+% CHAPITRE 1 — Présentation de l'organisme d'accueil et contexte du projet
+%========================================================================================================
+\setlength{\headheight}{27.63359pt}
+\addtolength{\topmargin}{-12.63359pt}
+
+\chapter{Présentation de l'organisme d'accueil \\et contexte du projet}
+
+\section{Organisme d'accueil : Présentation et missions}
+\subsection{Présentation de l'ONDA}
+
+L'Office National Des Aéroports est un établissement public
+à caractère industriel et commercial. Il est soumis à la tutelle
+du ministère du Transport Aérien et de l'Économie Sociale.
+Il a été créé en janvier 1990 par transformation de l'office
+des aéroports de Casablanca. Cet établissement est chargé de
+la gestion aéroportuaire et la fourniture des services de la
+navigation aérienne au Maroc.
+
+\subsection{Missions de l'ONDA}
+
+Chaque établissement réalise des missions, et comme l'ONDA n'en fait pas exception,
+il a plusieurs responsabilités. Les missions de l'office national des aéroports se
+résument essentiellement dans les missions suivantes :
+
+\begin{itemize}
+  \item La garantie de la sécurité de la navigation aérienne au niveau des
+  aéroports et de l'espace aérien sous juridiction nationale.
+  \item L'aménagement, l'exploitation, l'entretien et le développement
+  des aéroports civils de l'État.
+  \item L'embarquement, le débarquement, le transit et l'acheminement
+  à terre des voyageurs, des marchandises et du courrier transporté par
+  air, ainsi que tout service destiné à la satisfaction des besoins des
+  usagers et du public.
+  \item La liaison avec les organismes et les aéroports internationaux
+  afin de répondre aux besoins du trafic aérien.
+  \item La formation des ingénieurs de l'aéronautique civile, des contrôleurs
+  et des électroniciens de la sécurité aérienne.
+\end{itemize}
+\newpage
+\begin{itemize}
+  \item Pour mieux accomplir ses responsabilités, l'ONDA a des missions dont
+  l'objectif est de répondre à un certain nombre d'exigences, et celles-ci sont :
+  \begin{itemize}
+    \item La garantie d'une qualité de service dans les prestations rendues
+    aux compagnies et aux passagers, conformément aux normes internationales.
+    \item Le développement continu des ressources nécessaires pour répondre
+    au développement technologique permanent du secteur.
+    \item Le développement du secteur pour répondre aux besoins de croissance
+    du transport aérien.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Organigramme de l'ONDA}
+La figure ci-dessous présente l'organigramme de l'office national des aéroports où la
+direction générale chapeaute l'ensemble des départements, des pôles et des différentes
+directions.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\footnotesize},
+      box/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                  fill=primary!10, text width=3.1cm, align=center,
+                  minimum height=2cm, minimum width=3cm},
+      topbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                     fill=primary, text width=4.5cm, align=center,
+                     minimum height=1cm, font=\footnotesize\bfseries\color{white}},
+      headbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                       fill=primary, text width=6.6cm, align=center,
+                       minimum height=0.9cm, font=\footnotesize\bfseries\color{white}},
+      highlight/.style={draw=red, thick},
+      arr/.style={-Stealth, primary, thick}
+    ]
+
+    % Column x-positions
+    \def\colA{0}
+    \def\colB{3.5}
+    \def\colC{7.5}
+    \def\colD{11.0}
+
+    % --- Row 0: Direction générale ---
+    \node[topbox] (dg) at ($(\colB,0)!0.5!(\colC,0)$) {Direction générale};
+
+    % --- Row 1 ---
+    \node[box] (sg)    at (\colA,-1.7) {Secrétariat \\général};
+    \node[box] (dcrp)  at (\colB,-1.7) {Département communication et relations publiques};
+    \node[box] (daii)  at (\colC,-1.7) {Département audit interne et inspection};
+    \node[box] (dcgmr) at (\colD,-1.7) {Département contrôle de gestion et management des risques};
+
+    % --- Row 2: group headers ---
+    \node[headbox] (poles)      at ($(\colA,-3.4)!0.5!(\colB,-3.4)$) {Pôles};
+    \node[headbox] (directions) at ($(\colC,-3.4)!0.5!(\colD,-3.4)$) {Directions};
+
+    % --- Row 3 ---
+    \node[box] (pmc)            at (\colA,-5.1) {Pôle marketing et commercial};
+    \node[box, highlight] (pna) at (\colB,-5.1) {Pôle \\navigation aérienne};
+    \node[box] (dch)            at (\colC,-5.1) {Direction \\capital humain};
+    \node[box] (dal)            at (\colD,-5.1) {Direction des achats et de la logistique};
+
+    % --- Row 4 ---
+    \node[box] (pea)   at (\colA,-7.2) {Pôle exploitation aéroportuaire};
+    \node[box] (ami)   at (\colB,-7.2) {Académie \\Internationale Mohammed VI de l'Aviation Civile};
+    \node[box] (dsp)   at (\colC,-7.2) {Direction \\stratégie, planification et développement durable};
+    \node[box] (dsi)   at (\colD,-7.2) {Direction systèmes d'information};
+
+    % --- Row 5 ---
+    \node[box] (dq)    at (\colC,-9.3) {Direction qualité};
+    \node[box] (df)    at (\colD,-9.3) {Direction \\financière};
+
+    % --- Row 6 ---
+    \node[box] (di)  at (\colC,-9.3) {Direction des infrastructures};
+
+  \end{tikzpicture}
+  \caption{Organigramme de l'Office National Des Aéroports}
+  \label{fig:organigramme}
+\end{figure}
+
+\newpage
+\section{Département d'accueil}
+\subsection{Pôle de navigation aérienne : Présentation et organigramme}
+\subsubsection{Présentation du PNA}
+
+Le pôle de navigation aérienne est une partie intégrante dans le processus de gestion du
+transport aérien. Il est chargé de fournir des services de la navigation aérienne par le biais des
+systèmes de communication, de navigation et de surveillance ainsi que des services
+d'information aéronautique aux aéronefs évoluant dans l'espace aérien marocain comme au
+niveau des aéroports nationaux. Le pôle navigation aérienne met en oeuvre toutes les mesures
+nécessaires pour garantir la sécurité et la régularité des vols.
+
+\subsubsection{Organigramme du PNA}
+L'organigramme simplifié du pôle de navigation aérienne est présenté dans la figure ci-dessous.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{0.8\textwidth}{!}{%
+  \begin{tikzpicture}[
+      every node/.style={font=\footnotesize},
+      box/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                  fill=primary!10, text width=3.1cm, align=center,
+                  minimum height=1.5cm, minimum width=3cm},
+      topbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                     fill=primary, text width=4.5cm, align=center,
+                     minimum height=1cm, font=\footnotesize\bfseries\color{white}},
+      headbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                       fill=secondary, text width=3.1cm, align=center,
+                       minimum height=1.5cm, minimum width=3cm,
+                       font=\footnotesize\bfseries\color{white}},
+      highlight/.style={draw=red, thick},
+      arr/.style={-Stealth, primary, thick}
+    ]
+    % Column x-positions
+    \def\colA{0}
+    \def\colB{3.6}
+    \def\colC{7.2}
+
+    % --- Row 0: Pôle Navigation Aérienne (top) ---
+    \node[topbox] (top) at (\colB,0) {Pôle Navigation Aérienne};
+
+    % --- Row 1: division headers ---
+    \node[headbox] (dop)              at (\colA,-2.1)               {Direction des Opérations};
+    \node[headbox, highlight] (dtech) at (\colB,-2.1)               {Direction Technique};
+    \node[headbox] (ccr)              at (\colC,-2.1)               {Direction du CCR d'Agadir};
+
+    % --- Row 2: services (left/right) + direct row (center) ---
+    \node[box, highlight] (dptDepoiment) at ($(\colA,-5.0 )!0.5!(\colB,-5.0)$) {Département Déploiemet \& Maintenance des Systèmes Opérationnels};
+    \node[box] (dptCns) at ($(\colB,-5.0)!0.5!(\colC,-5.0)$) {Département Equipements CNS};
+
+    \draw[arr] (top.south) -- ++(0,-2mm) -| (dop.north);
+    \draw[arr] (top.south) -- ++(0,-2mm) -| (dtech.north);
+    \draw[arr] (top.south) -- ++(0,-2mm) -| (ccr.north);
+
+    \draw[arr]  (dtech.south) -- ++ (0,-2mm) -| (dptDepoiment.north);
+    \draw[arr]  (dtech.south) -- ++ (0,-2mm) -| (dptCns.north);
+
+  \end{tikzpicture}%
+  }
+  \caption{Organigramme simplifié du Pôle Navigation Aérienne.}
+  \label{fig:organigramme_pole_navigation}
+\end{figure}
+
+\section{Contexte du projet}
+
+Les infrastructures de communication constituent un élément essentiel au bon fonctionnement
+des services de la navigation aérienne. Elles assurent l'acheminement fiable et sécurisé des
+données nécessaires aux échanges entre les différents systèmes de contrôle, de surveillance
+et de gestion du trafic aérien. Afin de garantir une disponibilité élevée de ces services,
+les équipements réseau doivent faire l'objet d'une supervision continue ainsi que d'opérations
+régulières de maintenance et de validation.
+
+Au sein du \ac{CRCSNA} de Casablanca, le réseau \ac{RINAM} repose principalement sur des équipements
+Cisco fonctionnant sous le système d'exploitation \ac{IOS XE}. Les opérations d'exploitation consistent
+notamment à vérifier l'état des équipements, contrôler la connectivité entre les différents nœuds du réseau,
+détecter les éventuelles anomalies et assurer le suivi de leur fonctionnement.
+
+Traditionnellement, une partie de ces opérations est réalisée manuellement à l'aide de commandes
+exécutées directement sur les équipements. Bien que cette méthode permette d'effectuer les
+vérifications nécessaires, elle demeure répétitive, chronophage et susceptible d'engendrer
+des erreurs humaines, notamment lorsque les opérations doivent être exécutées de manière régulière
+sur plusieurs équipements.
+
+Avec l'évolution des technologies d'administration réseau, les plateformes Cisco IOS XE intègrent
+désormais des fonctionnalités d'automatisation avancées, notamment l'environnement \textit{Guest Shell}.
+Celui-ci offre un environnement Linux embarqué permettant d'exécuter des scripts Python directement
+sur les équipements réseau, ouvrant ainsi la voie au développement de solutions capables d'automatiser
+les tâches d'exploitation et de supervision.
+
+Dans ce contexte, ce projet de stage vise à concevoir et développer une solution d'automatisation
+exploitant les capacités offertes par Guest Shell afin de réaliser automatiquement des tests de
+connectivité vers plusieurs interfaces \textit{Loopback}, de collecter les résultats obtenus et
+de les transmettre vers un poste distant pour leur consultation et leur archivage. Cette solution
+a pour objectif d'améliorer l'efficacité des opérations d'exploitation, de réduire les interventions
+manuelles et de renforcer la fiabilité du processus de supervision.
+
+\section{Problématique}
+
+Le réseau \ac{RINAM} constitue une infrastructure critique pour les services de la navigation aérienne.
+Son exploitation nécessite une surveillance permanente afin de garantir la disponibilité des équipements,
+la continuité des communications et la détection rapide des anomalies pouvant affecter le bon
+fonctionnement du réseau.
+
+Dans le cadre des activités d'exploitation, les équipes techniques réalisent régulièrement des
+opérations de vérification, telles que les tests de connectivité, le contrôle de l'état des
+équipements ou encore la collecte d'informations de diagnostic. Ces opérations sont généralement
+effectuées manuellement à l'aide de commandes exécutées directement sur les équipements Cisco.
+Cette approche présente plusieurs limites : elle est chronophage, répétitive et augmente le risque
+d'erreurs humaines, en particulier lorsque les vérifications doivent être réalisées de manière
+fréquente sur plusieurs équipements.
+
+Les plateformes Cisco fonctionnant sous \ac{IOS XE} offrent aujourd'hui de nouvelles possibilités
+d'automatisation grâce à l'environnement \textit{Guest Shell}, qui permet d'exécuter des scripts
+Python directement sur les équipements réseau. Cette fonctionnalité constitue une solution prometteuse
+pour automatiser les tâches récurrentes d'exploitation et améliorer l'efficacité des opérations de supervision.
+
+Dans ce contexte, la problématique de ce projet peut être formulée comme suit :
+
+\begin{quote}
+\itshape
+Comment exploiter les capacités d'automatisation offertes par Cisco IOS XE et l'environnement
+Guest Shell afin de développer une solution permettant d'automatiser les tests de connectivité,
+de collecter les résultats et de les transmettre automatiquement vers un poste distant, tout en
+améliorant la fiabilité et l'efficacité des opérations d'exploitation du réseau RINAM ?
+\end{quote}
+
+\section{Cahier des charges}
+
+Le cahier des charges de ce projet définit les principales exigences auxquelles la solution
+développée doit répondre. Il constitue le cadre de référence pour la conception et la réalisation
+du système d'automatisation.
+
+L'objectif principal est de développer une solution exploitant les fonctionnalités d'automatisation
+offertes par les équipements Cisco fonctionnant sous \ac{IOS XE}, en particulier l'environnement
+\textit{Guest Shell}, afin de simplifier les opérations d'exploitation et de supervision du réseau.
+
+À cet effet, les travaux demandés sont les suivants :
+
+\begin{itemize}
+    \item Étudier l'architecture existante du réseau \ac{RINAM} afin de comprendre son
+    organisation et son fonctionnement.
+
+    \item Étudier l'environnement Cisco \ac{IOS XE} ainsi que les fonctionnalités
+    d'automatisation disponibles, notamment l'environnement \textit{Guest Shell}.
+
+    \item Installer et configurer l'environnement \textit{Guest Shell} sur les équipements Cisco concernés.
+
+    \item Établir une connexion à \textit{Guest Shell} via un port physique dédié afin de
+    permettre l'exécution des scripts d'automatisation.
+
+    \item Développer un script Python capable d'effectuer automatiquement des tests de
+    connectivité vers trois interfaces \textit{Loopback}.
+
+    \item Collecter les résultats des tests réalisés et les transmettre vers un poste
+    distant afin de faciliter leur consultation et leur archivage.
+\end{itemize}
+
+Afin de répondre aux besoins d'exploitation, la solution développée devra satisfaire les exigences suivantes :
+
+\begin{itemize}
+    \item automatiser les opérations de test sans intervention manuelle ;
+    \item garantir la fiabilité des résultats obtenus ;
+    \item faciliter la consultation et l'archivage des informations collectées ;
+    \item être simple à déployer et à utiliser sur les équipements Cisco \ac{IOS XE} ;
+    \item être évolutive afin de permettre l'ajout de nouvelles fonctionnalités d'automatisation.
+\end{itemize}
+
+\section{Planning prévisionnel des tâches}
+
+Le planning prévisionnel des tâches, présenté à la figure~\ref{fig:planning_gantt},
+illustre la répartition des principales activités du projet sur les six semaines de stage.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/planning_gantt.png}
+    \caption{Planning prévisionnel des tâches.}
+    \label{fig:planning_gantt}
+\end{figure}
+
+\section{Conclusion}
+
+Dans ce chapitre, nous avons présenté l'organisme d'accueil ainsi que le contexte dans lequel
+s'inscrit ce projet de stage. Après une présentation de l'\ac{ONDA} et du \ac{CRCSNA},
+le cadre général du projet, la problématique, les objectifs poursuivis et le cahier des charges
+ont été exposés. Le planning prévisionnel des tâches a également permis d'illustrer l'organisation
+des différentes activités qui seront menées tout au long du stage.
+
+Cette étude préliminaire met en évidence les enjeux liés à l'automatisation des opérations
+d'exploitation et de supervision des équipements Cisco \ac{IOS XE}. Elle constitue une base
+essentielle pour la compréhension du projet et prépare l'étude technique qui sera développée
+dans le chapitre suivant, consacré à l'analyse de l'existant, à l'identification des besoins
+et à la présentation de l'architecture du réseau \ac{RINAM}.
