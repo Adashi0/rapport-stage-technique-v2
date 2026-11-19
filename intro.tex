@@ -1,0 +1,78 @@
+%=====================================================================
+% INTRODUCTION GÉNÉRALE
+%=====================================================================
+\newpage
+\chapter*{Introduction Générale}
+\addcontentsline{toc}{chapter}{Introduction Générale}
+\markboth{Introduction Générale}{Introduction Générale}
+
+\section*{Contexte du stage}
+
+L'évolution constante des technologies de l'information et des communications
+a profondément transformé la gestion des infrastructures réseau. Dans le domaine
+de la navigation aérienne, où la disponibilité, la fiabilité et la sécurité des
+systèmes constituent des exigences fondamentales, les opérations d'exploitation
+et de supervision des équipements réseau occupent une place essentielle.
+Les équipements Cisco IOS XE, largement déployés dans les réseaux d'entreprise
+et les infrastructures critiques, intègrent désormais des fonctionnalités avancées
+d'automatisation permettant d'améliorer l'efficacité des opérations d'administration.
+
+C'est dans ce contexte que ce stage a été réalisé au sein du
+\textbf{Centre Régional de Contrôle de la Sécurité de la Navigation Aérienne \ac{CRCSNA} de Casablanca},
+relevant de l'\textbf{Office National Des Aéroports \ac{ONDA}}.
+Ce projet s'inscrit dans une démarche de modernisation des méthodes
+d'exploitation du réseau \textbf{RINAM}, en exploitant les capacités
+offertes par l'environnement \textbf{Guest Shell} des équipements Cisco IOS XE.
+
+\section*{Problématique}
+
+Les opérations de supervision et de validation des équipements réseau sont encore
+largement réalisées de manière manuelle. Cette approche nécessite des interventions
+répétitives, mobilise un temps important pour les équipes d'exploitation et augmente
+le risque d'erreurs humaines.
+
+Face à ces contraintes, les fonctionnalités d'automatisation intégrées aux plateformes
+Cisco IOS XE offrent une opportunité de simplifier les tâches d'exploitation,
+d'améliorer la rapidité des diagnostics et d'accroître la fiabilité des opérations de supervision.
+La problématique de ce stage consiste ainsi à concevoir une solution capable d'automatiser
+les tests de connectivité et la collecte des résultats directement depuis les équipements Cisco,
+en exploitant l'environnement \textit{Guest Shell} et le langage Python.
+
+\section*{Objectifs du projet}
+
+L'objectif principal de ce projet est de développer une solution d'automatisation
+destinée aux équipements Cisco IOS XE afin de faciliter les opérations de supervision du réseau.
+
+Plus spécifiquement, il s'agit de :
+
+\begin{itemize}
+    \item Étudier l'architecture du réseau RINAM ainsi que les fonctionnalités d'automatisation offertes par Cisco IOS XE ;
+    \item Installer et configurer l'environnement \textit{Guest Shell} sur les équipements Cisco ;
+    \item Établir une connexion dédiée permettant l'exécution des scripts Python ;
+    \item Développer un script Python réalisant automatiquement des tests de connectivité vers plusieurs interfaces \textit{Loopback} ;
+    \item Transmettre les résultats obtenus vers un poste distant afin de faciliter leur consultation et leur archivage.
+\end{itemize}
+
+\section*{Méthodologie adoptée}
+
+La démarche suivie repose sur une approche progressive comportant plusieurs étapes.
+Dans un premier temps, une étude de l'architecture du réseau \ac{RINAM} et de l'environnement
+Cisco IOS XE a été menée afin de comprendre le fonctionnement des équipements et
+les possibilités offertes par \textit{Guest Shell}. Ensuite, l'environnement d'exécution
+a été installé et configuré avant le développement de la solution logicielle en Python.
+
+Une phase de validation a ensuite permis de vérifier le bon fonctionnement des
+scripts développés, d'évaluer les performances de la solution et de s'assurer que
+les résultats pouvaient être transmis automatiquement vers un poste distant.
+
+\textbf{Structure du rapport :}
+Le présent rapport est structuré en cinq chapitres.
+
+\begin{itemize}[label=\textcolor{primary}{\ding{228}}]
+  \item \textbf{Chapitre 1} — Présentation de l'organisme d'accueil et contexte du projet
+  \item \textbf{Chapitre 2} — Étude de l'existant et analyse des besoins
+  \item \textbf{Chapitre 3} — Étude des technologies utilisées
+  \item \textbf{Chapitre 4} — Conception et réalisation de la solution
+  \item \textbf{Chapitre 5} — Validation et évaluation
+  \item \textbf{Conclusion Générale} — Bilan du projet et perspectives d'amélioration
+\end{itemize}
