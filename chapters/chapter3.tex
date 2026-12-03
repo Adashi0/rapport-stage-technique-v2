@@ -1,0 +1,733 @@
+
+%========================================================================================================
+% CHAPITRE 3 — Étude des technologies utilisées
+%========================================================================================================
+\chapter{Étude des technologies utilisées}
+\section{Cisco IOS XE}
+
+Cisco IOS XE est le système d'exploitation utilisé par de nombreux équipements réseau Cisco. 
+Il fournit les fonctions nécessaires à la configuration, au fonctionnement et à la supervision 
+des équipements. 
+Il est notamment utilisé sur différentes familles de routeurs et de commutateurs Cisco.
+
+Contrairement à l'ancienne architecture Cisco IOS, IOS XE repose sur une architecture logicielle 
+modulaire basée sur un noyau Linux. Le système sépare ainsi le fonctionnement du système d'exploitation 
+des différents processus qui assurent les fonctions réseau. Cette architecture facilite l'évolution 
+du système et l'intégration de nouvelles fonctionnalités.
+
+Cisco IOS XE intègre également des mécanismes permettant de programmer et d'automatiser certaines 
+opérations réseau. Il prend notamment en charge des interfaces programmables et des modèles de 
+données qui permettent aux applications d'interagir avec l'équipement.
+
+Dans le cadre de ce projet, cette capacité d'automatisation est particulièrement importante. 
+Elle permet d'utiliser des outils tels que Python et l'environnement Guest Shell directement 
+sur l'équipement Cisco. Le script développé peut ainsi réaliser automatiquement différentes 
+opérations de supervision, notamment les tests de connectivité et la collecte d'informations 
+sur l'état de l'équipement.
+
+La figure~\ref{fig:iosxe_architecture} présente une comparaison simplifiée entre l'ancienne 
+architecture Cisco IOS et l'architecture Cisco IOS XE.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/cisco_ios_xe_architecture.jpeg}
+    \caption{Comparaison entre l'architecture Cisco IOS et Cisco IOS XE}
+    \label{fig:iosxe_architecture}
+\end{figure}
+
+Cisco IOS XE représente une évolution de l'architecture traditionnelle de Cisco IOS. 
+La principale différence entre les deux architectures concerne la manière dont le système 
+d'exploitation et les différents processus réseau sont organisés.
+
+Dans l'architecture classique de Cisco IOS, les différentes fonctions du système sont 
+regroupées dans un même environnement logiciel. Les processus nécessaires au 
+fonctionnement de l'équipement sont exécutés directement au sein du système IOS. 
+Cette organisation est relativement simple, mais une modification ou un problème 
+affectant un processus peut avoir un impact plus important sur l'ensemble du système.
+
+Cisco IOS XE adopte une architecture plus modulaire. Le système repose sur un noyau 
+Linux et sépare le système d'exploitation des différents processus qui assurent les 
+fonctions réseau. Les composants logiciels sont ainsi exécutés comme des processus 
+indépendants dans l'environnement IOS XE.
+
+La différence entre les deux architectures peut être résumée comme suit :
+
+\begin{itemize}
+    \item \textbf{Cisco IOS classique :} les fonctions du système sont principalement 
+    regroupées dans un même environnement logiciel. L'architecture est donc moins modulaire.
+    
+    \item \textbf{Cisco IOS XE :} le système repose sur Linux et utilise une architecture modulaire. 
+    Les différents processus réseau sont séparés du noyau du système.
+\end{itemize}
+
+Cette séparation apporte plusieurs avantages. Elle facilite la gestion des différents processus, 
+permet de faire évoluer le système plus facilement et offre un environnement plus adapté à 
+l'intégration de nouvelles fonctions.
+
+Une autre différence importante pour ce projet est la possibilité d'intégrer des applications 
+et des outils d'automatisation dans l'environnement IOS XE. Cisco IOS XE permet notamment d'utiliser 
+\textit{Guest Shell}, qui fournit un environnement permettant d'exécuter des applications et des scripts, 
+notamment en Python.
+
+Ainsi, l'architecture classique de Cisco IOS est principalement centrée sur le fonctionnement 
+des fonctions réseau dans un environnement logiciel unique, tandis que Cisco IOS XE adopte une 
+architecture modulaire basée sur Linux. Cette évolution constitue un élément important pour 
+l'automatisation des opérations réseau réalisée dans le cadre de ce projet.
+
+L'utilisation de Cisco IOS XE constitue donc une base importante pour la solution proposée. 
+Elle permet de conserver les fonctions réseau classiques tout en offrant un environnement 
+adapté à l'automatisation et à l'exécution d'applications directement sur l'équipement.
+
+\section{Guest Shell}
+
+Guest Shell est un environnement Linux virtualisé intégré aux équipements fonctionnant 
+sous Cisco IOS XE. Il permet d'exécuter des applications Linux et des scripts personnalisés, 
+notamment des programmes Python destinés à l'automatisation et à la gestion des équipements 
+réseau.
+
+Guest Shell fonctionne sous la forme d'un conteneur géré par l'infrastructure Cisco IOx. 
+Il partage le noyau avec le système hôte, tout en restant séparé du système de fichiers 
+et des processus de l'équipement. Cette séparation permet d'exécuter des applications 
+dans un environnement contrôlé sans leur donner un accès direct aux processus du système 
+hôte.
+
+L'environnement Guest Shell est principalement destiné aux outils, aux utilitaires Linux 
+et aux opérations de gestion. Il ne remplace donc pas les fonctions réseau assurées par 
+Cisco IOS XE. Son rôle est plutôt de fournir un environnement dans lequel des scripts et 
+des applications peuvent être exécutés directement sur l'équipement.
+
+Dans le cadre de ce projet, Guest Shell constitue l'environnement d'exécution du programme Python. 
+Le script de supervision peut ainsi être exécuté directement sur l'équipement Cisco afin de 
+réaliser les opérations prévues par la solution.
+
+La relation entre les différents éléments peut être représentée de la manière suivante :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/guest_shell_architecture.png}
+    \caption{Architecture simplifiée de Guest Shell sur Cisco IOS XE}
+    \label{fig:guest_shell_architecture}
+\end{figure}
+
+Comme le montre la figure~\ref{fig:guest_shell_architecture}, Cisco IOS XE constitue le système 
+hôte de l'équipement. Guest Shell est exécuté dans un conteneur Linux et fournit l'environnement 
+nécessaire à l'exécution des applications. Le programme Python développé dans le cadre de ce projet 
+est exécuté dans cet environnement.
+
+Guest Shell peut être activé depuis l'interface de commande Cisco à l'aide de la commande 
+\texttt{guestshell enable}. Une fois l'environnement activé, la commande \texttt{guestshell run} 
+permet notamment d'exécuter un programme Linux ou Python dans le Guest Shell.
+
+Il est important de préciser que les caractéristiques exactes de Guest Shell, notamment l'environnement 
+Linux, la version de Python, les ressources disponibles et les méthodes de connexion réseau, dépendent 
+de la version de Cisco IOS XE et de la plateforme utilisée. Ces éléments devront donc être vérifiés sur 
+l'équipement utilisé lors de la réalisation du projet.
+
+Dans cette étude, Guest Shell est donc utilisé comme une passerelle entre les fonctions réseau de 
+Cisco IOS XE et le programme Python chargé d'automatiser les opérations de supervision.
+
+
+
+
+
+\section{Python pour l'automatisation réseau}
+
+Python est un langage de programmation largement utilisé pour l'automatisation des tâches réseau. 
+Sa syntaxe simple et son grand nombre de bibliothèques facilitent le développement de scripts capables 
+d'exécuter des commandes, de communiquer avec des équipements et de transférer des fichiers.
+
+Dans le cadre de ce projet, Python est utilisé dans l'environnement Guest Shell afin d'automatiser 
+les opérations de supervision. Le script doit notamment effectuer des tests de connectivité, récupérer 
+les résultats, générer un rapport et l'envoyer vers une machine distante.
+
+\subsection*{Pourquoi Python ?}
+
+Python est adapté à ce projet car il permet de regrouper plusieurs opérations dans un même programme. 
+Il peut exécuter des commandes du système, traiter les résultats obtenus et utiliser des bibliothèques 
+dédiées aux communications réseau.
+
+Son utilisation permet donc de remplacer plusieurs opérations manuelles par une procédure automatisée. 
+Le script peut, par exemple, lancer un test de connectivité, analyser son résultat, enregistrer les 
+informations obtenues et préparer le rapport final.
+
+Dans ce projet, Python joue ainsi le rôle de lien entre l'environnement Guest Shell, 
+les commandes utilisées pour la supervision et les mécanismes de communication avec la machine distante.
+
+\subsection*{Rôle du module \texttt{subprocess}}
+
+Le module \texttt{subprocess} fait partie de la bibliothèque standard de Python. 
+Il permet de créer de nouveaux processus et d'exécuter des commandes externes depuis 
+un programme Python. Il permet également de récupérer la sortie standard, les erreurs 
+et le code de retour du processus exécuté.
+
+La fonction \texttt{subprocess.run()} constitue l'interface recommandée pour les cas courants d'exécution 
+de commandes. Le programme peut notamment récupérer la sortie de la commande afin de l'analyser.
+
+Dans le cadre de ce projet, \texttt{subprocess} peut être utilisé pour exécuter les commandes nécessaires 
+aux tests de connectivité et récupérer leurs résultats.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+      every node/.style={font=\footnotesize},
+      headbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                  fill=primary!10, text width=2cm, align=center,
+                  minimum height=1.5cm, minimum width=2.5cm},
+      arr/.style={-Stealth, primary, thick}
+    ]
+    % Espacement horizontal entre les centres des boîtes
+    \pgfmathsetmacro{\gap}{3.4}
+
+    \node[headbox] (nd1) at (0,0)        {Script Python};
+    \node[headbox] (nd2) at (\gap,0)     {subprocess};
+    \node[headbox] (nd3) at (2*\gap,0)   {Commande système};
+    \node[headbox] (nd4) at (3*\gap,0)   {Résultat};
+    \node[headbox] (nd5) at (4*\gap,0)   {Analyse par le script Python};
+
+    % Flèches entre les boîtes
+    \draw[arr] (nd1.east) -- (nd2.west);
+    \draw[arr] (nd2.east) -- (nd3.west);
+    \draw[arr] (nd3.east) -- (nd4.west);
+    \draw[arr] (nd4.east) -- (nd5.west);
+
+    \end{tikzpicture}
+    \caption{Subprocess}
+    \label{fig:subprocess_transfer}
+\end{figure}
+
+% \begin{verbatim}
+% Python
+%    |
+%    v
+% subprocess
+%    |
+%    v
+% Commande système
+%    |
+%    v
+% Résultat
+%    |
+%    v
+% Analyse par le script Python
+% \end{verbatim}
+
+L'utilisation exacte de \texttt{subprocess} dépendra des commandes disponibles dans l'environnement 
+Guest Shell et de la méthode retenue pour réaliser les tests.
+
+\subsection*{Rôle de Paramiko}
+
+Paramiko est une bibliothèque Python qui fournit des fonctionnalités liées au protocole SSH. 
+Elle permet notamment d'établir des connexions SSH et de réaliser des opérations de transfert 
+de fichiers avec SFTP.
+
+La classe \texttt{SSHClient} fournit une interface de haut niveau pour établir une session SSH. 
+Paramiko fournit également \texttt{SFTPClient}, qui permet d'effectuer des opérations sur des 
+fichiers distants au moyen d'une session SFTP.
+
+Dans le cadre de ce projet, Paramiko peut être utilisé pour envoyer automatiquement le rapport généré par le script vers la machine de supervision.
+
+Le fonctionnement peut être représenté ainsi :
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+      every node/.style={font=\footnotesize},
+      headbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                  fill=primary!10, text width=2cm, align=center,
+                  minimum height=1.5cm, minimum width=2.5cm},
+      arr/.style={-Stealth, primary, thick}
+    ]
+    % Espacement horizontal entre les centres des boîtes
+    \pgfmathsetmacro{\gap}{3.4}
+
+    \node[headbox] (nd1) at (0,0)        {Script Python};
+    \node[headbox] (nd2) at (\gap,0)     {Paramiko};
+    \node[headbox] (nd3) at (2*\gap,0)   {Connexion SSH / SFTP};
+    \node[headbox] (nd4) at (3*\gap,0)   {Machine de supervision};
+    \node[headbox] (nd5) at (4*\gap,0)   {Rapport};
+
+    % Flèches entre les boîtes
+    \draw[arr] (nd1.east) -- (nd2.west);
+    \draw[arr] (nd2.east) -- (nd3.west);
+    \draw[arr] (nd3.east) -- (nd4.west);
+    \draw[arr] (nd4.east) -- (nd5.west);
+
+    \end{tikzpicture}
+    \caption{Processus de transfert du rapport vers la machine de supervision avec Paramiko}
+    \label{fig:paramiko_transfer}
+\end{figure}
+
+% \begin{verbatim}
+% Script Python -> Paramiko -> Connexion SSH / SFTP -> Machine de supervision ->Rapport
+% \end{verbatim}
+
+Le choix entre SSH et SFTP dépendra de la méthode finalement retenue pour le transfert du rapport.
+
+\subsection*{Rôle de Requests}
+
+Requests est une bibliothèque Python destinée aux communications HTTP. Elle fournit une 
+interface simple pour envoyer des requêtes HTTP telles que \texttt{GET}, \texttt{POST}, \texttt{PUT} 
+et \texttt{DELETE}.
+
+Dans le cadre de ce projet, Requests peut être utilisée si la machine de supervision dispose 
+d'un service HTTP capable de recevoir les résultats produits par le script.
+Le fonctionnement peut alors être représenté ainsi :
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+      every node/.style={font=\footnotesize},
+      headbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                  fill=primary!10, text width=2cm, align=center,
+                  minimum height=1.5cm, minimum width=2.5cm},
+      arr/.style={-Stealth, primary, thick}
+    ]
+    % Espacement horizontal entre les centres des boîtes
+    \pgfmathsetmacro{\gap}{3.4}
+
+    \node[headbox] (nd1) at (0,0)        {Script Python};
+    \node[headbox] (nd2) at (\gap,0)     {Requests};
+    \node[headbox] (nd3) at (2*\gap,0)   {Requête HTTP};
+    \node[headbox] (nd4) at (3*\gap,0)   {Serveur de supervision};
+    \node[headbox] (nd5) at (4*\gap,0)   {Réception du rapport};
+
+    % Flèches entre les boîtes
+    \draw[arr] (nd1.east) -- (nd2.west);
+    \draw[arr] (nd2.east) -- (nd3.west);
+    \draw[arr] (nd3.east) -- (nd4.west);
+    \draw[arr] (nd4.east) -- (nd5.west);
+
+    \end{tikzpicture}
+    \caption{Processus de transfert du rapport vers la machine de supervision avec Requests}
+    \label{fig:requests_transfer}
+\end{figure}
+
+% \begin{verbatim}
+% Script Python -> Requests -> Requête HTTP -> Serveur de supervision -> Réception du rapport
+% \end{verbatim}
+
+L'utilisation de Requests n'est donc nécessaire que si la solution finale repose sur une communication 
+HTTP. Le document de définition du projet prévoit plusieurs possibilités de transfert, notamment SCP, 
+SFTP, FTP ou HTTP. Le protocole qui sera effectivement utilisé devra être précisé dans la conception et 
+la réalisation de la solution.
+
+
+\section{Interfaces Loopback}
+
+\subsection{Définition}
+
+Une interface Loopback est une interface réseau virtuelle configurée directement sur un équipement, 
+tel qu'un routeur ou un commutateur de couche 3. Contrairement aux interfaces physiques, elle ne 
+dépend d'aucun port matériel.
+
+Elle reste généralement active tant qu'elle n'est pas désactivée administrativement. Elle peut ainsi 
+servir d'adresse logique stable pour identifier un équipement et faciliter les opérations de 
+supervision et de diagnostic réseau.
+
+\subsection{Utilisation dans le projet}
+
+Conformément au cahier des charges, le script Python doit effectuer automatiquement des tests de 
+connectivité vers trois interfaces Loopback.
+
+Le principe consiste à configurer trois interfaces virtuelles sur l'équipement cible, chacune possédant 
+une adresse IP distincte. Le script utilise ensuite la commande \texttt{ping} pour vérifier leur 
+accessibilité depuis l'environnement Cisco Guest Shell.
+
+À titre illustratif, le fonctionnement peut être représenté comme suit :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/loopback_ping.png}
+    \caption{Processus de test de connectivité vers les interfaces Loopback}
+    \label{fig:loopback_ping}
+\end{figure}
+
+Les résultats obtenus peuvent être présentés de la manière suivante :
+
+\begin{verbatim}
+Loopback0 : OK
+Loopback1 : OK
+Loopback2 : ECHEC
+\end{verbatim}
+
+\subsection{Informations obtenues}
+
+Pour chaque adresse IP testée, le programme peut exploiter les informations retournées par la 
+commande \texttt{ping}, notamment :
+
+\begin{itemize}
+    \item \textbf{État de connectivité :} indique si la destination répond aux requêtes ICMP.
+    \item \textbf{Temps aller-retour (RTT) :} représente le temps nécessaire à un paquet pour atteindre 
+    sa destination et recevoir une réponse.
+    \item \textbf{Perte de paquets :} correspond au pourcentage de paquets envoyés qui n'ont pas reçu de 
+    réponse.
+\end{itemize}
+
+Un exemple de résultats est présenté ci-dessous :
+
+\begin{verbatim}
+Loopback0 : OK      RTT = 2 ms
+Loopback1 : OK      RTT = 5 ms
+Loopback2 : ECHEC   Perte = 100 %
+\end{verbatim}
+
+Ces données sont ensuite transmises au module de traitement afin de contribuer à l'évaluation de l'état de 
+santé de l'équipement et à la génération du rapport de supervision.
+
+\paragraph{Remarque technique :}
+Une interface Loopback active ne garantit pas, à elle seule, son accessibilité depuis un autre équipement. 
+Le routage doit permettre d'atteindre son adresse IP et les requêtes ICMP doivent être autorisées. 
+De plus, un échec de Ping ne signifie pas nécessairement que l'équipement est hors service.
+
+
+\section{Protocoles et outils de transfert de données}
+
+Après la collecte des informations et la génération des rapports, l'application doit pouvoir 
+transmettre les fichiers produits vers une machine de supervision distante. Plusieurs protocoles 
+peuvent être utilisés pour assurer ce transfert : SCP, SFTP, FTP et HTTP.
+
+\subsection*{SCP (Secure Copy Protocol)}
+
+SCP est un mécanisme de transfert de fichiers entre deux machines utilisant une connexion SSH. 
+Il permet notamment de copier un rapport généré par Python vers un serveur distant, tout en 
+bénéficiant du chiffrement et de l'authentification fournis par SSH.
+
+Dans le cadre du projet, SCP constitue une possibilité pour transférer les rapports de supervision 
+vers la machine distante.
+
+\subsection*{SFTP (SSH File Transfer Protocol)}
+
+SFTP est un protocole de transfert et de gestion de fichiers fonctionnant au-dessus de SSH. 
+Il permet de transférer des fichiers de manière sécurisée et propose également des opérations telles 
+que la consultation des répertoires, la création de dossiers et la suppression de fichiers.
+
+Dans ce projet, SFTP est retenu comme méthode principale de transfert. Il peut être mis en œuvre en 
+Python à l'aide de la bibliothèque \texttt{Paramiko}, qui permet d'établir une connexion SSH et 
+d'effectuer des opérations de transfert de fichiers.
+
+\subsection*{FTP (File Transfer Protocol)}
+
+FTP est un protocole destiné au transfert de fichiers entre un client et un serveur. 
+Contrairement à SCP et SFTP, le FTP classique ne chiffre pas les données ni les informations 
+d'authentification.
+
+Il est donc moins adapté à la transmission de rapports contenant des informations sur l'infrastructure 
+réseau, particulièrement lorsque le transfert s'effectue sur un réseau non fiable.
+
+\subsection*{HTTP (Hypertext Transfer Protocol)}
+
+HTTP est un protocole de communication utilisé principalement pour les échanges entre les clients et 
+les serveurs web. Il peut également servir à transmettre les rapports de supervision vers un serveur 
+distant, notamment à travers une requête HTTP POST contenant le fichier généré.
+
+En Python, cette opération peut être réalisée à l'aide de la bibliothèque \texttt{Requests}. 
+Pour protéger les données pendant leur transmission, il est préférable d'utiliser HTTPS, qui 
+repose sur HTTP sécurisé par TLS.
+
+\subsection*{Choix du protocole pour le projet}
+
+Les protocoles présentés offrent différentes possibilités de transmission des rapports. 
+Le choix dépend notamment du niveau de sécurité recherché et des services disponibles sur 
+la machine de supervision.
+
+Dans le cadre de ce projet, SFTP est privilégié pour le transfert des fichiers vers la machine 
+de supervision. La bibliothèque \texttt{Paramiko} permet d'assurer cette communication à partir 
+du script Python. HTTP constitue une solution alternative, notamment lorsque le transfert SFTP 
+n'est pas possible et qu'un serveur HTTP est disponible.
+
+Le tableau suivant présente une comparaison synthétique de ces protocoles.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparaison des protocoles de transfert de fichiers}
+    \label{tab:protocoles_transfert}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{l X X}
+        \toprule
+        \textbf{Protocole} & \textbf{Sécurité} & \textbf{Utilisation dans le projet} \\
+        \midrule
+        SCP & Chiffrement et authentification via SSH. & Transfert sécurisé des rapports. \\
+        SFTP & Chiffrement et authentification via SSH. & Méthode principale de transfert avec Paramiko. \\
+        FTP & Absence de chiffrement dans sa version classique. & Alternative peu recommandée. \\
+        HTTP & Non chiffré dans sa version classique ; HTTPS permet le chiffrement via TLS. & Alternative avec la bibliothèque Requests. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+
+% Paquets requis dans le préambule : graphicx, float, booktabs, tabularx
+
+\section{Architecture de la solution proposée}
+
+L'architecture proposée repose sur l'utilisation de Python dans l'environnement Cisco Guest Shell 
+afin d'automatiser la supervision de la connectivité et de l'état de santé des équipements réseau. 
+Elle regroupe les différentes technologies étudiées précédemment et assure le traitement des résultats 
+ainsi que leur transmission vers une machine de supervision.
+
+\subsection{Architecture globale}
+
+La solution s'organise autour de trois éléments principaux : une sonde de supervision exécutée dans 
+le Cisco Guest Shell d'un routeur Cisco IOS XE, les équipements réseau à superviser (les commutateurs 
+du réseau local et le routeur lui-même) et une machine de supervision distante. Le routeur, placé en 
+passerelle du réseau local, voit directement l'ensemble des commutateurs. Le script Python assure les 
+opérations de vérification, de collecte et d'analyse, puis transmet les rapports générés vers la machine 
+de supervision. Son exécution est déclenchée périodiquement par une applet EEM (\textit{Embedded Event 
+Manager}) du routeur.
+
+L'architecture générale est présentée dans la figure suivante :
+
+% Figure à insérer : architecture_globale.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/architecture_globale_solution.png}
+    \caption{Architecture globale de la solution de supervision}
+    \label{fig:architecture_globale}
+\end{figure}
+
+Le fonctionnement repose sur les composants suivants :
+
+\begin{itemize}
+    \item \textbf{Équipements réseau :} les commutateurs et le routeur constituent les éléments supervisés. 
+    Chaque commutateur dispose d'une adresse IP de gestion, située dans un VLAN dédié, et d'une passerelle 
+    par défaut pointant vers le routeur. Ils fournissent les informations nécessaires à l'évaluation de 
+    leur état.
+
+    \item \textbf{Cisco Guest Shell :} cet environnement héberge le script Python et permet son exécution 
+    directement sur un équipement Cisco IOS XE compatible. Le routeur qui l'héberge joue le rôle de 
+    sonde de supervision.
+
+    \item \textbf{Applet EEM :} elle lance le script à intervalle régulier (par exemple toutes les 
+    15 minutes), ce qui rend la supervision entièrement automatique.
+
+    \item \textbf{Python :} il assure l'orchestration des différentes opérations à travers plusieurs 
+    modules :
+    \begin{itemize}
+        \item test de connectivité par Ping ;
+        \item collecte des informations système ;
+        \item évaluation de l'état de santé ;
+        \item génération des rapports ;
+        \item envoi des rapports.
+    \end{itemize}
+
+    \item \textbf{Machine de supervision :} un ordinateur ou un serveur distant, équipé d'un serveur 
+    SFTP ou d'un récepteur HTTP, reçoit les rapports pour leur consultation et leur archivage.
+\end{itemize}
+
+\subsubsection{Modes d'exécution}
+
+Le code de la solution est unique et portable. Au démarrage, le script détecte automatiquement son 
+environnement en testant la présence du module \texttt{cli}, propre au Guest Shell :
+
+\begin{itemize}
+    \item \textbf{Mode Guest Shell :} le module \texttt{cli} est disponible. Les informations de 
+    l'équipement local sont obtenues par les commandes IOS XE, et celles des équipements distants par SSH.
+    \item \textbf{Mode simulation :} le module \texttt{cli} est absent. Les sorties des commandes 
+    \texttt{show} sont remplacées par des fichiers de texte fictifs. Ce mode permet de valider toute la 
+    logique (score, rapports, envoi) sur un poste de travail, sans équipement réel.
+    \item \textbf{Mode PC :} les tests Ping sont réels et la collecte s'effectue par SSH lorsque des 
+    identifiants sont fournis.
+\end{itemize}
+
+Cette approche permet de tester l'application à plusieurs niveaux : simulation sur poste de travail, 
+tests Ping sur un réseau réel, puis validation dans un véritable Guest Shell, par exemple sur un routeur 
+Cisco Catalyst 8000V du Cisco DevNet Sandbox.
+
+\subsection{Fonctionnement étape par étape}
+
+L'exécution de la solution se déroule en cinq étapes successives.
+
+\paragraph{Étape 1 : Démarrage du script}
+
+Le script Python est lancé depuis Cisco Guest Shell, soit manuellement, soit par l'applet EEM. 
+Il commence par détecter son mode d'exécution, puis il charge le fichier de configuration 
+contenant notamment la liste des équipements à superviser, leurs adresses IP et leur rôle (équipement 
+local ou équipement distant accessible par SSH). Les seuils de santé et les paramètres d'envoi sont 
+regroupés dans un module de configuration. Les identifiants ne sont jamais écrits dans le code : ils 
+sont lus depuis un fichier de paramètres local protégé ou depuis des variables d'environnement.
+
+\paragraph{Étape 2 : Vérification de la connectivité}
+
+Pour chaque équipement configuré, le script exécute une commande Ping vers son adresse IP, à raison 
+de quatre paquets avec un délai d'attente limité afin qu'un équipement muet ne bloque pas l'exécution. 
+Cette opération permet notamment de vérifier l'accessibilité des trois interfaces Loopback ciblées 
+dans le cadre du projet.
+
+Les résultats permettent de récupérer trois informations principales :
+
+\begin{itemize}
+    \item \textbf{Résultat du Ping :} indique si la destination est joignable ou non ;
+    \item \textbf{Temps de réponse (RTT) :} représente le temps moyen nécessaire pour obtenir une 
+    réponse ;
+    \item \textbf{Perte de paquets :} indique le pourcentage de paquets envoyés qui n'ont pas reçu de 
+    réponse.
+\end{itemize}
+
+L'exécution des commandes système est réalisée à l'aide du module Python \texttt{subprocess}, et la 
+sortie du Ping est analysée par expressions régulières.
+
+\paragraph{Étape 3 : Collecte des informations système}
+
+Lorsque l'équipement est accessible et que les autorisations nécessaires sont disponibles, le script 
+récupère différentes informations permettant d'évaluer son fonctionnement :
+
+\begin{itemize}
+    \item \textbf{CPU :} taux d'utilisation du processeur sur une minute 
+    (\texttt{show processes cpu}) ;
+    \item \textbf{Mémoire :} niveau d'utilisation de la mémoire du processeur 
+    (\texttt{show processes memory}) ;
+    \item \textbf{Uptime :} durée de fonctionnement depuis le dernier démarrage 
+    (\texttt{show version}) ;
+    \item \textbf{Interfaces :} état opérationnel des interfaces réseau 
+    (\texttt{show ip interface brief}).
+\end{itemize}
+
+Pour l'équipement hébergeant le Guest Shell, les informations sont obtenues à partir des 
+commandes IOS XE accessibles par le module \texttt{cli}, sans identifiants. Pour les équipements 
+distants, une connexion SSH utilisant Paramiko est employée lorsque cet accès est disponible, de 
+préférence avec un compte dédié limité à la lecture (commandes \texttt{show}). Les sorties des 
+commandes sont ensuite analysées par expressions régulières.
+
+Une interface est considérée comme «~DOWN~» lorsqu'elle est administrativement activée mais que son 
+statut ou son protocole est inactif. Les interfaces désactivées volontairement 
+(\textit{administratively down}) ne sont pas comptées comme une panne.
+
+Si les informations ne peuvent pas être récupérées, les champs correspondants sont indiqués comme 
+indisponibles («~--~») dans le rapport. Pour un équipement qui n'accepte pas SSH, seul le test Ping 
+est alors exploité.
+
+\paragraph{Étape 4 : Évaluation de l'état de santé}
+
+Après la collecte, les résultats sont transmis au module chargé du calcul du score de santé. 
+Celui-ci applique des règles et des pénalités en fonction des anomalies détectées.
+
+Le score initial est fixé à 100 points. Des pénalités sont appliquées selon les critères présentés 
+dans le tableau suivant. Un échec total du Ping entraîne directement un score nul. Une information 
+non collectée n'entraîne aucune pénalité, car il n'est pas justifié de sanctionner une valeur qui n'a 
+pas pu être mesurée.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{l X X}
+        \toprule
+        \textbf{Critère} & \textbf{Seuil} & \textbf{Pénalité} \\
+        \midrule
+        Ping & Échec total & Score nul, état Critique \\
+        Perte de paquets & $> 0$ \% puis $> 20$ \% & $-15$ puis $-30$ \\
+        RTT & $> 50$ ms puis $> 150$ ms & $-5$ puis $-15$ \\
+        CPU & $> 70$ \% puis $> 90$ \% & $-15$ puis $-30$ \\
+        Mémoire & $> 75$ \% puis $> 90$ \% & $-10$ puis $-25$ \\
+        Interfaces & Par interface DOWN (administrativement activée) & $-10$ par interface, plafonné à $-30$ \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Seuils et pénalités du calcul du score de santé}
+    \label{tab:seuils_penalites}
+\end{table}
+
+L'état général de chaque équipement est déterminé selon les trois niveaux suivants :
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{l c X}
+        \toprule
+        \textbf{État} & \textbf{Score} & \textbf{Signification} \\
+        \midrule
+        \textbf{Bon} & $\geq 80$ & L'équipement fonctionne dans des conditions normales. \\
+        \textbf{Avertissement} & $50$ à $79$ & Une anomalie ou une charge importante est détectée. \\
+        \textbf{Critique} & $< 50$ & Un problème important est détecté ou l'équipement est injoignable. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Classification de l'état de santé des équipements}
+    \label{tab:classification_sante}
+\end{table}
+
+À titre d'exemple, les résultats attendus pour trois équipements peuvent être représentés comme suit. 
+Le commutateur SW1, avec un CPU à 82\,\%, une mémoire à 78\,\% et une interface DOWN, obtient 
+$100 - 15 - 10 - 10 = 65$ points, soit l'état Avertissement. Le routeur R2, injoignable, obtient 
+directement un score nul.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{0.8\textwidth}{l c c}
+        \toprule
+        \textbf{Équipement} & \textbf{Score} & \textbf{État} \\
+        \midrule
+        R1 & 100 & Bon \\
+        SW1 & 65 & Avertissement \\
+        R2 & 0 & Critique \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Exemple d'évaluation de l'état de santé}
+    \label{tab:exemple_score}
+\end{table}
+
+\paragraph{Étape 5 : Génération et envoi du rapport}
+
+Une fois l'analyse terminée, le script rassemble les résultats dans deux fichiers horodatés, nommés 
+\texttt{rapport\_AAAA-MM-JJ\_HHMM} :
+
+\begin{itemize}
+    \item \textbf{Format CSV :} destiné à l'exploitation des données, au traitement automatique 
+    et à l'archivage. Il comporte, pour chaque équipement, le résultat du Ping, le RTT, la perte de 
+    paquets, le CPU, la mémoire, l'état des interfaces, l'uptime, le score et l'état ;
+    \item \textbf{Format TXT :} destiné à une consultation rapide et lisible par un utilisateur. 
+    Il présente un résumé (nombre d'équipements Bon, Avertissement et Critique), un tableau aligné et 
+    le détail des pénalités appliquées à chaque équipement.
+\end{itemize}
+
+Les fichiers sont ensuite transmis vers la machine de supervision. Le transfert est effectué par 
+défaut par le protocole SFTP à l'aide de la bibliothèque Paramiko, car il est chiffré et ne nécessite 
+qu'un serveur OpenSSH sur la machine de supervision. Une variante par HTTP, à l'aide de Requests, est 
+également prévue. En cas d'échec, l'envoi est retenté une fois avant d'être abandonné.
+
+Si le transfert échoue définitivement, le rapport reste conservé localement sur le routeur afin d'éviter 
+la perte des résultats de supervision, et l'erreur est enregistrée dans un fichier de journalisation.
+
+\subsection{Flux des données}
+
+Le flux des données représente les échanges entre les différents composants de la solution, depuis les 
+équipements supervisés jusqu'à la machine de supervision.
+
+Il se déroule selon la séquence suivante :
+
+\begin{enumerate}
+    \item L'applet EEM déclenche l'exécution du script dans le Guest Shell du routeur.
+    \item Les adresses IP des équipements sont chargées depuis le fichier de configuration.
+    \item Le script Python envoie des requêtes (Ping et SSH) aux équipements, puis récupère les résultats 
+    des tests de connectivité et les sorties des commandes de supervision.
+    \item Les données collectées sont regroupées et transmises au module d'évaluation.
+    \item Le score de santé et l'état correspondant sont calculés pour chaque équipement.
+    \item Les résultats sont enregistrés dans les fichiers CSV et TXT, dont une copie est conservée sur 
+    le routeur.
+    \item Les rapports sont transmis à la machine de supervision par SFTP ou HTTP.
+\end{enumerate}
+
+Le schéma suivant illustre l'organisation des échanges et le cheminement des données :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/organisation_flux_donnees.png}
+    \caption{Organisation des échanges et flux des données de supervision}
+    \label{fig:flux_donnees}
+\end{figure}
+
+
+Cette architecture permet de centraliser les résultats de plusieurs équipements dans des rapports communs. 
+Elle facilite ainsi la détection des anomalies, le suivi de l'état du réseau et l'archivage des données 
+de supervision.
+
+\subsection{Hypothèses et limites}
+
+Le bon fonctionnement de l'architecture repose sur plusieurs prérequis : chaque commutateur doit 
+disposer d'une adresse IP de gestion joignable depuis le routeur, un accès SSH doit être configuré 
+pour la collecte détaillée, et le Guest Shell doit être raccordé à un réseau lui permettant d'atteindre 
+à la fois les commutateurs et la machine de supervision.
+
+Cette architecture présente également des limites. Le routeur constitue un point unique de défaillance : 
+s'il tombe, plus aucun rapport n'est produit. Par ailleurs, la sonde ne distingue pas la panne d'un 
+commutateur de la coupure du lien qui le relie au routeur. Enfin, dans un réseau de plus grande taille, 
+la supervision serait plutôt confiée à une plateforme centralisée (SNMP, Zabbix, LibreNMS) ; la solution 
+décrite ici en constitue une variante embarquée, adaptée à un petit réseau local.
