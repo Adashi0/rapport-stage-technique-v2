@@ -1,0 +1,369 @@
+%========================================================================================================
+% CHAPITRE 1 — Contexte du projet et cahier des charges
+%========================================================================================================
+\setlength{\headheight}{27.63359pt}
+\addtolength{\topmargin}{-12.63359pt}
+
+\chapter[Contexte du projet et cahier des charges]{Contexte du projet et cahier des charges}
+\label{chap:contexte}
+
+%--------------------------------------------------------------------------------------------------------
+\section{Organisme d'accueil}
+
+\subsection{Présentation de l'ONDA}
+
+L'Office National Des Aéroports est un établissement public à caractère industriel et commercial.
+Il est soumis à la tutelle du ministère du Transport Aérien et de l'Économie Sociale.
+Il a été créé en janvier 1990 par transformation de l'office des aéroports de Casablanca.
+Cet établissement est chargé de la gestion aéroportuaire et de la fourniture des services de
+la navigation aérienne au Maroc.
+
+\subsection{Missions de l'ONDA}
+
+Les missions de l'\ac{ONDA} se résument essentiellement comme suit :
+
+\begin{itemize}
+  \item la garantie de la sécurité de la navigation aérienne au niveau des aéroports et de
+  l'espace aérien sous juridiction nationale ;
+  \item l'aménagement, l'exploitation, l'entretien et le développement des aéroports civils de l'État ;
+  \item l'embarquement, le débarquement, le transit et l'acheminement à terre des voyageurs,
+  des marchandises et du courrier transporté par air ;
+  \item la liaison avec les organismes et les aéroports internationaux afin de répondre aux
+  besoins du trafic aérien ;
+  \item la formation des ingénieurs de l'aéronautique civile, des contrôleurs et des
+  électroniciens de la sécurité aérienne.
+\end{itemize}
+
+Pour accomplir ces missions, l'ONDA doit garantir une qualité de service conforme aux normes
+internationales, développer en continu les ressources nécessaires à l'évolution technologique
+du secteur et accompagner la croissance du transport aérien.
+
+\subsection{Organigramme de l'ONDA}
+
+La figure~\ref{fig:organigramme} présente l'organigramme de l'ONDA, où la direction générale
+chapeaute l'ensemble des départements, des pôles et des directions.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      every node/.style={font=\footnotesize},
+      box/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                  fill=primary!10, text width=3.1cm, align=center,
+                  minimum height=2cm, minimum width=3cm},
+      topbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                     fill=primary, text width=4.5cm, align=center,
+                     minimum height=1cm, font=\footnotesize\bfseries\color{white}},
+      headbox/.style={rectangle, rounded corners=2pt, draw=primary, thick,
+                       fill=primary, text width=6.6cm, align=center,
+                       minimum height=0.9cm, font=\footnotesize\bfseries\color{white}},
+      highlight/.style={draw=red, thick}
+    ]
+
+    % Positions des colonnes
+    \def\colA{0}
+    \def\colB{3.5}
+    \def\colC{7.5}
+    \def\colD{11.0}
+
+    % --- Ligne 0 : Direction générale ---
+    \node[topbox] (dg) at ($(\colB,0)!0.5!(\colC,0)$) {Direction générale};
+
+    % --- Ligne 1 ---
+    \node[box] (sg)    at (\colA,-1.7) {Secrétariat \\général};
+    \node[box] (dcrp)  at (\colB,-1.7) {Département communication et relations publiques};
+    \node[box] (daii)  at (\colC,-1.7) {Département audit interne et inspection};
+    \node[box] (dcgmr) at (\colD,-1.7) {Département contrôle de gestion et management des risques};
+
+    % --- Ligne 2 : en-têtes de groupes ---
+    \node[headbox] (poles)      at ($(\colA,-3.4)!0.5!(\colB,-3.4)$) {Pôles};
+    \node[headbox] (directions) at ($(\colC,-3.4)!0.5!(\colD,-3.4)$) {Directions};
+
+    % --- Ligne 3 ---
+    \node[box] (pmc)            at (\colA,-5.1) {Pôle marketing et commercial};
+    \node[box, highlight] (pna) at (\colB,-5.1) {Pôle \\navigation aérienne};
+    \node[box] (dch)            at (\colC,-5.1) {Direction \\capital humain};
+    \node[box] (dal)            at (\colD,-5.1) {Direction des achats et de la logistique};
+
+    % --- Ligne 4 ---
+    \node[box] (pea)   at (\colA,-7.2) {Pôle exploitation aéroportuaire};
+    \node[box] (ami)   at (\colB,-7.2) {Académie \\Internationale Mohammed VI de l'Aviation Civile};
+    \node[box] (dsp)   at (\colC,-7.2) {Direction \\stratégie, planification et développement durable};
+    \node[box] (dsi)   at (\colD,-7.2) {Direction systèmes d'information};
+
+    % --- Ligne 5 ---
+    \node[box] (dq)    at (\colC,-9.3) {Direction qualité};
+    \node[box] (df)    at (\colD,-9.3) {Direction \\financière};
+
+    % --- Ligne 6 ---
+    \node[box] (di)    at (\colC,-11.4) {Direction des infrastructures};
+  \end{tikzpicture}
+  \caption{Organigramme de l'Office National Des Aéroports.}
+  \label{fig:organigramme}
+\end{figure}
+
+\subsection{Le Pôle Navigation Aérienne et le CRCSNA de Casablanca}
+
+Le Pôle Navigation Aérienne (PNA), encadré en rouge sur la figure~\ref{fig:organigramme}, est
+le département d'accueil du stage. Il fournit les services de la navigation aérienne par le
+biais des systèmes de communication, de navigation et de surveillance, ainsi que des services
+d'information aéronautique, aux aéronefs évoluant dans l'espace aérien marocain comme au niveau
+des aéroports nationaux. Il met en œuvre les mesures nécessaires pour garantir la sécurité et
+la régularité des vols. Son organisation simplifiée est présentée dans la figure~%
+\ref{fig:organigramme_pole_navigation}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    every node/.style={font=\footnotesize},
+    box/.style={
+        rectangle, rounded corners=2pt, draw=primary, thick,
+        fill=primary!10, text width=2.8cm, align=flush center,
+        minimum height=1cm, inner sep=4pt
+    },
+    % Seul le contour change
+    rinambox/.style={box, draw=red},
+    topbox/.style={
+        rectangle, rounded corners=2pt, draw=primary, thick,
+        fill=primary, text width=4.2cm, align=flush center,
+        minimum height=1cm,
+        font=\footnotesize\bfseries\color{white}
+    },
+    headbox/.style={
+        rectangle, rounded corners=2pt, draw=primary, thick,
+        fill=secondary, text width=4.8cm, align=flush center,
+        minimum height=1.2cm,
+        font=\footnotesize\bfseries\color{white}
+    },
+    lien/.style={primary, thick},
+    arr/.style={lien, -Stealth}
+]
+
+% Niveaux 0 à 2
+\node[topbox]  (top)  at (0,0)       {Pôle Navigation Aérienne};
+\node[headbox] (tech) at (0,-2)      {Direction Technique};
+\node[headbox] (cns)  at (-4.5,-4.2) {Département Équipements CNS};
+\node[headbox] (depl) at (4.5,-4.2)
+    {Département Déploiement et Maintenance des Systèmes Opérationnels};
+
+% Divisions CNS (2 par ligne maximum)
+\node[box] (com)   at (-6.5,-6.5) {Division Communication};
+\node[box] (radio) at (-2.5,-6.5) {Division Radionavigation};
+\node[box] (surv)  at (-4.5,-8.5) {Division Surveillance};
+
+% Divisions Déploiement (2 par ligne maximum)
+\node[box]      (salles)  at (2.5,-6.5) {Division Salles Techniques};
+\node[box]      (telecom) at (6.5,-6.5) {Division Télécommunication};
+\node[box]      (trait)   at (2.5,-8.5) {Division Traitement de l'Information};
+\node[rinambox] (rinam)   at (6.5,-8.5) {Unité RINAM};
+
+% Connexions hautes
+\draw[arr]  (top.south) -- (tech.north);
+\draw[lien] (tech.south) -- (0,-3.1);
+\draw[arr]  (0,-3.1) -| (cns.north);
+\draw[arr]  (0,-3.1) -| (depl.north);
+
+% Connexions CNS
+\draw[lien] (cns.south) -- (-4.5,-5.5);
+\draw[arr]  (-4.5,-5.5) -| (com.north);
+\draw[arr]  (-4.5,-5.5) -| (radio.north);
+\draw[arr]  (-4.5,-5.5) -- (surv.north);
+
+% Connexions Déploiement
+\draw[lien] (depl.south) -- (4.5,-5.5);
+\draw[arr]  (4.5,-5.5) -| (salles.north);
+\draw[arr]  (4.5,-5.5) -| (telecom.north);
+\draw[lien] (4.5,-5.5) -- (4.5,-7.5);
+\draw[arr]  (4.5,-7.5) -| (trait.north);
+\draw[arr]  (4.5,-7.5) -| (rinam.north);
+
+\end{tikzpicture}%
+}
+\caption{Organigramme de la Direction Technique du Pôle Navigation Aérienne.}
+\label{fig:organigramme_pole_navigation}
+\end{figure}
+
+Le \ac{CRCSNA} de Casablanca, rattaché à l'ONDA, est l'un des deux centres de contrôle régional
+reliés par le réseau \ac{RINAM}, avec celui d'Agadir. C'est au sein de ce centre que le stage
+a été réalisé ; son architecture réseau est détaillée à la section~\ref{sec:rinam_crcsna}.
+
+% TODO : compléter, si besoin, les missions et l'organisation propres au CRCSNA de Casablanca.
+
+%--------------------------------------------------------------------------------------------------------
+\section{Architecture existante du réseau RINAM}
+
+\subsection{Présentation du réseau RINAM}
+
+Le \textbf{Réseau IP de la Navigation Aérienne Marocaine (\ac{RINAM})} est l'infrastructure
+nationale de communication reliant les deux centres de contrôle aérien, les aéroports et les
+principaux sites techniques de l'ONDA. Il assure le transport des données nécessaires à
+l'exploitation des systèmes de navigation aérienne.
+
+Conçu pour répondre aux exigences de disponibilité, de sécurité et de performance de la
+navigation aérienne, il s'appuie sur une architecture \ac{IP} intégrant des routeurs et des
+commutateurs Cisco exécutant \textit{Cisco IOS XE}, avec une redondance des liaisons et des
+équipements. Il constitue le support de l'étude menée dans ce stage.
+
+\subsection{Architecture générale}
+
+Le réseau RINAM est organisé selon une architecture distribuée reliant les deux centres de
+contrôle régionaux, les aéroports, les sites RADAR et les antennes avancées
+(figure~\ref{fig:architecture_rinam}). Les centres, tours de contrôle et plateformes
+aéroportuaires sont raccordés au réseau central par des équipements Cisco assurant le routage
+et la commutation. Le réseau transporte les flux entre les systèmes opérationnels de l'ONDA
+et supporte les services de supervision, de maintenance et d'administration des équipements.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/architecture_globale.png}
+    \caption{Architecture globale du réseau RINAM.}
+    \label{fig:architecture_rinam}
+\end{figure}
+
+\subsection{Architecture du CRCSNA de Casablanca}
+\label{sec:rinam_crcsna}
+
+Le CRCSNA de Casablanca dispose d'une architecture hiérarchisée en plusieurs couches
+d'équipements Cisco (figure~\ref{fig:architecture_crcsna_casa}) :
+
+\begin{itemize}
+  \item \textbf{cœur de réseau :} deux commutateurs redondants, \texttt{ACC\_CORE\_A1} et
+  \texttt{ACC\_CORE\_B2}, point central d'interconnexion ;
+  \item \textbf{distribution :} deux commutateurs de couche 3, \texttt{ACC\_L3SW\_A1} et
+  \texttt{ACC\_L3SW\_B2}, assurant le routage entre réseaux locaux et la connexion aux
+  pare-feu \texttt{ACC\_FW\_A1} et \texttt{ACC\_FW\_B2} ;
+  \item \textbf{accès :} les commutateurs \texttt{ACC\_AccS\_A1}, \texttt{ACC\_AccS\_B2} et
+  \texttt{ACC\_AccS\_C3}, complétés par \texttt{ACC\_AccV\_A1} à \texttt{ACC\_AccV\_D4}
+  pour la segmentation des services.
+\end{itemize}
+
+Cette organisation facilite l'administration et améliore la résilience grâce à la redondance
+des équipements critiques. Les équipements Cisco IOS XE de cette architecture constituent le
+périmètre d'étude du stage.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/architecture_ccr_casa.png}
+    \caption{Architecture au sein du CRCSNA de Casablanca.}
+    \label{fig:architecture_crcsna_casa}
+\end{figure}
+
+\subsection{Équipements Cisco déployés}
+
+Les principaux équipements du réseau RINAM sont présentés dans le
+tableau~\ref{tab:equipements_cisco_rinam}.
+
+\begin{table}[H]
+  \centering
+  \rowcolors{2}{lightgray}{white}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \rowcolor{primary!40}
+    \textbf{Équipement} & \textbf{Description} \\
+    \midrule
+    Routeur ASR 1006 &
+    Routeur de cœur de réseau (\textit{Aggregation Services Router}) destiné aux environnements
+    opérateurs : routage \ac{IP} haut débit, haute disponibilité et interconnexion des
+    principaux sites. \\
+
+    Routeur ISR 3945 &
+    Routeur de services intégrés (\textit{Integrated Services Router}) assurant le routage, la
+    sécurité et la connectivité \ac{WAN} des sites opérationnels. \\
+
+    Routeur ISR 4451 &
+    Routeur de nouvelle génération intégrant les services réseau, la sécurité et les
+    fonctionnalités d'automatisation sous Cisco \ac{IOS XE}. \\
+
+    Switch Cisco Catalyst 3850 &
+    Commutateur multicouche (couches 2 et 3) utilisé pour l'agrégation et la distribution du
+    trafic, le routage inter-\ac{VLAN} et l'alimentation PoE. \\
+
+    Passerelles TOPEX &
+    Passerelles de télécommunication reliant les réseaux \ac{IP} aux réseaux de téléphonie ou de
+    radiocommunication de la navigation aérienne. \\
+
+    Pare-feu ASA 5545 &
+    Pare-feu Cisco assurant le filtrage des flux, le contrôle d'accès, les \textit{VPN} et la
+    sécurité périmétrique. \\
+
+    Pare-feu FORCEPOINT 3401 &
+    Pare-feu de nouvelle génération assurant l'inspection approfondie des paquets, le contrôle
+    applicatif et la protection contre les menaces avancées. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Principaux équipements déployés au sein du réseau RINAM.}
+  \label{tab:equipements_cisco_rinam}
+\end{table}
+
+\subsection{Supervision actuelle et limites}
+
+Au \ac{CRCSNA}, l'exploitation du réseau consiste notamment à vérifier l'état des équipements,
+contrôler la connectivité entre les nœuds, détecter les anomalies et collecter des informations
+de diagnostic. Une partie de ces opérations est réalisée manuellement, par des commandes
+exécutées directement sur les équipements Cisco. Cette méthode présente trois limites :
+
+\begin{itemize}
+  \item elle est \textbf{répétitive et chronophage}, surtout lorsque les vérifications doivent
+  être régulières et porter sur plusieurs équipements ;
+  \item elle expose à des \textbf{erreurs humaines} (oubli d'un équipement, mauvaise lecture
+  d'une sortie de commande) ;
+  \item elle dépend d'une \textbf{intervention humaine} pour chaque contrôle et ne produit pas
+  de rapport archivable de façon systématique.
+\end{itemize}
+
+%--------------------------------------------------------------------------------------------------------
+\section{Problématique et cahier des charges}
+
+\subsection{Problématique}
+
+Le réseau RINAM est une infrastructure critique : son exploitation exige une surveillance
+permanente pour garantir la disponibilité des équipements, la continuité des communications et
+la détection rapide des anomalies. Or les plateformes Cisco \ac{IOS XE} offrent, grâce à
+l'environnement \textit{Guest Shell}, la possibilité d'exécuter des scripts Python directement
+sur l'équipement, ce qui ouvre la voie à l'automatisation des tâches récurrentes. La
+problématique du projet est donc la suivante :
+
+\begin{quote}
+\itshape
+Comment exploiter les capacités d'automatisation offertes par Cisco IOS XE et l'environnement
+Guest Shell afin de développer une solution permettant d'automatiser les tests de connectivité,
+de collecter les résultats et de les transmettre automatiquement vers un poste distant, tout en
+améliorant la fiabilité et l'efficacité des opérations d'exploitation du réseau RINAM ?
+\end{quote}
+
+\subsection{Cahier des charges}
+
+L'objectif est de développer une solution d'automatisation exploitant les fonctionnalités des
+équipements Cisco IOS XE, en particulier \textit{Guest Shell}, pour simplifier l'exploitation
+et la supervision du réseau. Les travaux demandés sont les suivants :
+
+\begin{enumerate}
+  \item étudier l'architecture existante du réseau RINAM ;
+  \item étudier l'environnement Cisco IOS XE et ses fonctionnalités d'automatisation ;
+  \item installer et configurer \textit{Guest Shell} sur les équipements Cisco concernés ;
+  \item établir une connexion à \textit{Guest Shell} via un port physique dédié ;
+  \item développer un script Python réalisant automatiquement des tests de connectivité vers
+  trois interfaces \textit{Loopback} ;
+  \item collecter les résultats et les transmettre vers un poste distant pour leur consultation
+  et leur archivage.
+\end{enumerate}
+
+La solution doit en outre répondre aux exigences suivantes :
+
+\begin{itemize}
+  \item automatiser les opérations de test sans intervention manuelle ;
+  \item garantir la fiabilité des résultats obtenus ;
+  \item faciliter la consultation et l'archivage des informations collectées ;
+  \item être simple à déployer et à utiliser sur les équipements Cisco IOS XE ;
+  \item être évolutive pour accueillir de nouvelles fonctionnalités d'automatisation.
+\end{itemize}
+
+Le planning prévisionnel des tâches figure en annexe.
+
+%--------------------------------------------------------------------------------------------------------
+\section{Conclusion}
+
+Ce chapitre a présenté l'ONDA, le Pôle Navigation Aérienne et le CRCSNA de Casablanca, puis
+l'architecture existante du réseau RINAM et les limites de sa supervision manuelle. Il a ensuite
+formulé la problématique et le cahier des charges du projet. Le chapitre suivant étudie les
+technologies retenues et présente l'architecture de la solution proposée.
