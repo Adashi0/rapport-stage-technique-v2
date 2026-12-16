@@ -211,10 +211,20 @@ serveur OpenSSH sur la machine de supervision. HTTP reste une solution de repli.
 
 \subsection{Architecture globale}
 
-La solution s'organise autour de trois éléments : une \textbf{sonde} exécutée dans le Guest Shell
-d'un routeur IOS XE, les \textbf{équipements à superviser} (interfaces Loopback, routeur hôte et
-commutateurs du réseau local), et une \textbf{machine de supervision} distante qui reçoit les
-rapports (figure~\ref{fig:architecture_solution}).
+L'environnement de test repose sur deux machines et un routeur Cisco IOS XE. La première
+machine est le poste de l'étudiant. Depuis ce poste, l'accès à distance à la machine installée
+dans l'unité RINAM est réalisé avec l'application AnyDesk. La machine de l'unité RINAM sert
+ensuite de poste d'administration : elle se connecte au routeur Cisco IOS XE à l'aide de
+PuTTY.
+
+Le routeur constitue l'équipement testé. Trois interfaces Loopback y sont configurées afin
+de servir de cibles aux tests de connectivité. Dans le cadre de la solution étudiée, le script
+Python exécuté dans Cisco Guest Shell lance les tests Ping vers les adresses IP de ces trois
+interfaces et relève leurs résultats. PuTTY permet d'accéder au routeur et de le configurer ;
+AnyDesk assure l'accès à la machine de l'unité RINAM.
+
+La figure~\ref{fig:architecture_solution} présente les machines, les outils de connexion
+et l'équipement concernés.
 
 \begin{figure}[H]
     \centering
@@ -223,13 +233,11 @@ rapports (figure~\ref{fig:architecture_solution}).
     \label{fig:architecture_solution}
 \end{figure}
 
-Le script Python, exécuté périodiquement (applet EEM du routeur ou tâche \texttt{cron} du Guest
-Shell), assure cinq opérations : test de connectivité par ping, collecte des informations système
-(CPU, mémoire, uptime, état des interfaces), évaluation de l'état de santé, génération du rapport
-CSV et envoi vers la machine de supervision. L'état d'un équipement est le plus grave des états
-obtenus indicateur par indicateur (Bon, Avertissement, Critique) ; un score sur 100, purement
-informatif, le complète. Les seuils et les règles de calcul sont détaillés au
-chapitre~\ref{chap:realisation}.
+Cette architecture distingue les accès d'administration des tests automatisés. AnyDesk
+permet de prendre la main sur la machine de l'unité RINAM, tandis que PuTTY établit une
+session vers le routeur. Les tests de connectivité des trois Loopback sont exécutés par le
+script Python dans Guest Shell, conformément à l'objectif du stage. Les adresses IP des
+interfaces Loopback sont à renseigner selon la configuration retenue sur le routeur.
 
 \subsection{Maquette et équipement réel}
 
