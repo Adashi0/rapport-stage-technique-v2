@@ -1,5 +1,5 @@
 %=====================================================================
-% CHAPITRE 3 — Réalisation
+% CHAPITRE 3 — Réalisation (version 3 : récupération par le PC en SCP)
 %=====================================================================
 % Marqueur de travail : à retirer au fur et à mesure des validations.
 \providecommand{\avalider}{\textbf{\textcolor{red}{[À valider]}}}
@@ -8,8 +8,8 @@
 \label{chap:realisation}
 
 Ce chapitre présente l'environnement de réalisation, l'installation de Guest Shell, sa connexion
-par un port physique dédié, puis le script de supervision et la transmission de ses résultats.
-Il correspond aux tâches 3 à 6 du cahier des charges.
+par un port physique dédié, puis le script de supervision et la transmission de ses résultats
+vers le poste de supervision. Il correspond aux tâches 3 à 6 du cahier des charges.
 
 %---------------------------------------------------------------------
 \section{Environnement de réalisation}
@@ -17,63 +17,47 @@ Il correspond aux tâches 3 à 6 du cahier des charges.
 
 La réalisation s'effectue sur un routeur de maquette Cisco ISR4451-X exécutant IOS~XE 16.6.6,
 doté de 4~Go de RAM et d'environ 5,1~Go libres sur la \texttt{bootflash}. Le routeur est
-administré par son port console depuis un PC accessible à distance. Le
-tableau~\ref{tab:adressage} présente le plan d'adressage.
-
-% \begin{table}[H]
-%   \centering
-%   \begin{tabularx}{\textwidth}{X l l}
-%     \toprule
-%     \textbf{Élément} & \textbf{Interface} & \textbf{Adresse} \\
-%     \midrule
-%     Port physique dédié & GigabitEthernet0/0/1 & 10.10.10.1/24 \\
-%     PC de supervision & seconde carte réseau & 10.10.10.2/24 \\
-%     Passerelle de Guest Shell & VirtualPortGroup0 & 192.168.35.1/24 \\
-%     Guest Shell & eth0 & 192.168.35.2/24 \\
-%     Cibles de test & Loopback1, 2 et 3 & 1.1.1.1, 2.2.2.2, 3.3.3.3 (/32) \\
-%     \bottomrule
-%   \end{tabularx}
-%   \caption{Plan d'adressage de la maquette.}
-%   \label{tab:adressage}
-% \end{table}
+administré par son port console depuis un PC, accessible à distance. Ce même PC, relié au
+réseau local, joue le rôle de poste de supervision. Le tableau~\ref{tab:adressage} présente le
+plan d'adressage.
 
 \begin{table}[H]
-  \centering
-  \begin{tabular}{|l|l|l|}
-    \hline
-    \rowcolor{primary}
-    \textcolor{white}{\textbf{Élément}} &
-    \textcolor{white}{\textbf{Interface}} &
-    \textcolor{white}{\textbf{Adresse}} \\
-    \hline
-    \rowcolor{lightgray}
-    Port physique dédié & GigabitEthernet0/0/0 & 10.10.10.1/24 \\
-    \hline
-    PC de supervision & Seconde carte réseau & 10.10.10.2/24 \\
-    \hline
-    \rowcolor{lightgray}
-    Passerelle de Guest Shell & VirtualPortGroup0 & 192.168.35.1/24 \\
-    \hline
-    Guest Shell & eth0 & 192.168.35.2/24 \\
-    \hline
-    \rowcolor{lightgray}
-    Cibles de test & Loopback1, 2 et 3 & 1.1.1.1, 2.2.2.2, 3.3.3.3 (/32) \\
-    \hline
-  \end{tabular}
-  \caption{Plan d’adressage de la maquette.}
-  \label{tab:adressage}
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\rowcolor{primary}
+\textcolor{white}{\textbf{Élément}} &
+\textcolor{white}{\textbf{Interface}} &
+\textcolor{white}{\textbf{Adresse}} \\
+\hline
+\rowcolor{lightgray}
+Port physique dédié (réseau local) & GigabitEthernet0/0/0 & 192.168.2.253/24 \\
+\hline
+PC de supervision & Carte réseau du PC & 192.168.2.29/24 \\
+\hline
+\rowcolor{lightgray}
+Passerelle de Guest Shell & VirtualPortGroup0 & 192.168.35.1/24 \\
+\hline
+Guest Shell & eth0 & 192.168.35.2/24 \\
+\hline
+\rowcolor{lightgray}
+Cibles de test & Loopback1, 2 et 3 & 1.1.1.1, 2.2.2.2, 3.3.3.3 (/32) \\
+\hline
+\end{tabular}
+\caption{Plan d'adressage de la maquette.}
+\label{tab:adressage}
 \end{table}
 
 Les trois interfaces Loopback, cibles des tests, sont créées sur le routeur :
 
 \begin{lstlisting}[caption={Création des interfaces Loopback.}]
 configure terminal
- interface Loopback1
-  ip address 1.1.1.1 255.255.255.255
- interface Loopback2
-  ip address 2.2.2.2 255.255.255.255
- interface Loopback3
-  ip address 3.3.3.3 255.255.255.255
+interface Loopback1
+ ip address 1.1.1.1 255.255.255.255
+interface Loopback2
+ ip address 2.2.2.2 255.255.255.255
+interface Loopback3
+ ip address 3.3.3.3 255.255.255.255
 end
 \end{lstlisting}
 
@@ -87,10 +71,10 @@ virtuelle \texttt{VirtualPortGroup0}, puis activation du conteneur.
 
 \begin{lstlisting}[caption={Activation d'IOx et de Guest Shell (IOS XE 16.6).}, label={lst:guestshell}]
 configure terminal
- iox
- interface VirtualPortGroup0
-  ip address 192.168.35.1 255.255.255.0
-  no shutdown
+iox
+interface VirtualPortGroup0
+ ip address 192.168.35.1 255.255.255.0
+ no shutdown
 end
 show iox-service
 guestshell enable VirtualPortGroup 0 guest-ip 192.168.35.2 name-server 8.8.8.8
@@ -100,10 +84,10 @@ guestshell run bash
 
 La version 16.6 utilise une syntaxe en une seule commande, sans les paramètres \texttt{gateway}
 et \texttt{netmask}. Les services IOx sont à l'état \emph{Running} et Guest Shell est à l'état
-\emph{RUNNING} avec l'adresse 192.168.35.2/24. Dans le conteneur, la commande \texttt{ip}
-s'appelle par son chemin complet \texttt{/sbin/ip}.
+\emph{RUNNING} avec l'adresse 192.168.35.2/24. Guest Shell repose sur CentOS~7 et Python~2.7.
+Dans le conteneur, la commande \texttt{ip} s'appelle par son chemin complet \texttt{/sbin/ip}.
 
-La connectivité interne et l'environnement Python sont ensuite contrôlés \avalider :
+La connectivité interne et l'environnement Python sont ensuite contrôlés :
 
 \begin{lstlisting}[caption={Vérifications depuis Guest Shell.}]
 /sbin/ip route
@@ -117,193 +101,441 @@ python -c "import cli; print(cli.execute('show version | include IOS XE'))"
 \section{Connexion de Guest Shell via un port physique dédié}
 \label{sec:port_dedie}
 
-Le port GigabitEthernet0/0/0 est réservé à la liaison avec le PC de supervision. Guest Shell
-reste raccordé à \texttt{VirtualPortGroup0} ; le routeur achemine son trafic vers ce port et
-traduit son adresse (NAT). La chaîne de communication est la suivante :
+Le port GigabitEthernet0/0/0 est le port physique dédié : il relie le routeur au réseau local
+et donc au PC de supervision. Guest Shell reste raccordé à \texttt{VirtualPortGroup0} ; le
+routeur achemine son trafic vers ce port et traduit son adresse (NAT). La chaîne de
+communication est la suivante :
 
 \begin{center}
 Guest Shell $\rightarrow$ VirtualPortGroup0 $\rightarrow$ NAT $\rightarrow$
-Gi0/0/1 $\rightarrow$ PC de supervision
+Gi0/0/0 $\rightarrow$ réseau local $\rightarrow$ PC de supervision
 \end{center}
 
 \begin{lstlisting}[caption={Port dédié et traduction d'adresses.}, label={lst:port_dedie}]
 configure terminal
- interface GigabitEthernet0/0/0
-  ip address 10.10.10.1 255.255.255.0
-  ip nat outside
-  no shutdown
- interface VirtualPortGroup0
-  ip nat inside
- ip access-list standard NAT_GUESTSHELL
-  permit 192.168.35.0 0.0.0.255
- ip nat inside source list NAT_GUESTSHELL interface GigabitEthernet0/0/1 overload
+interface GigabitEthernet0/0/0
+ ip address 192.168.2.253 255.255.255.0
+ ip nat outside
+ no shutdown
+interface VirtualPortGroup0
+ ip nat inside
+ip access-list standard NAT_GUESTSHELL
+ permit 192.168.35.0 0.0.0.255
+ip nat inside source list NAT_GUESTSHELL interface GigabitEthernet0/0/0 overload
 end
 \end{lstlisting}
 
-La seconde carte du PC reçoit l'adresse 10.10.10.2/24, sans passerelle par défaut : le NAT
-présente Guest Shell avec l'adresse 10.10.10.1, située sur le même réseau. La liaison est
-validée par un ping depuis Guest Shell, puis par l'examen des traductions \avalider :
+L'interface \texttt{ip nat inside} est celle de Guest Shell, l'interface \texttt{ip nat outside}
+est le port dédié. L'option \texttt{overload} permet à Guest Shell de sortir avec l'adresse
+192.168.2.253 du routeur. La liaison est validée par un ping depuis Guest Shell vers le PC,
+puis par l'examen des traductions :
 
-\begin{lstlisting}
-ping -c 4 10.10.10.2          # depuis Guest Shell
+\begin{lstlisting}[caption={Validation de la liaison.}]
+ping -c 4 192.168.2.29        # depuis Guest Shell
 show ip nat translations      ! depuis IOS XE
 \end{lstlisting}
 
 %---------------------------------------------------------------------
-\section{Développement du script Python}
+\section{Développement du script de supervision}
+\label{sec:script}
 
 \subsection{Principe et organisation}
 
-Guest Shell 16.6 repose sur CentOS~7 et Python~2.7. Le script \texttt{supervision.py} est donc
-écrit pour Python~2.7 et n'utilise que la bibliothèque standard et le module \texttt{cli} de
-Cisco. La figure~\ref{fig:organigramme_script} résume une exécution.
+Le script \texttt{supervision.py} s'exécute dans Guest Shell. Il est écrit pour Python~2.7 et
+n'utilise que la bibliothèque standard et le module \texttt{cli} de Cisco. Il n'ouvre aucune
+connexion réseau sortante : il écrit son rapport sur la \texttt{bootflash} du routeur, où le PC
+vient le chercher (section~\ref{sec:envoi}). Cette architecture évite de stocker un mot de passe
+ou une clé dans Guest Shell et ne demande aucune installation sur le PC en dehors de Python.
+La figure~\ref{fig:organigramme_script} résume une exécution.
 
 \begin{figure}[H]
-  \centering
-  \begin{tikzpicture}[
-      node distance=0.5cm,
-      every node/.style={font=\footnotesize},
-      bloc/.style={rectangle, rounded corners=2pt, draw=primary, thick, fill=primary!10,
-                   text width=8cm, minimum height=0.7cm, align=center},
-      fleche/.style={-Stealth, primary, thick}]
-    \node[bloc] (a) {Tester les trois Loopbacks (perte, RTT)};
-    \node[bloc, below=of a] (b) {Collecter CPU, mémoire, uptime et interfaces};
-    \node[bloc, below=of b] (c) {Calculer l'état et le score};
-    \node[bloc, below=of c] (d) {Écrire le rapport CSV horodaté};
-    \node[bloc, below=of d] (e) {Envoyer par SFTP (3 essais au maximum)};
-    \draw[fleche] (a) -- (b);
-    \draw[fleche] (b) -- (c);
-    \draw[fleche] (c) -- (d);
-    \draw[fleche] (d) -- (e);
-  \end{tikzpicture}
-  \caption{Organigramme de fonctionnement du script.}
-  \label{fig:organigramme_script}
+\centering
+\begin{tikzpicture}[
+  node distance=0.5cm,
+  every node/.style={font=\footnotesize},
+  bloc/.style={rectangle, rounded corners=2pt, draw=primary, thick, fill=primary!10,
+    text width=8cm, minimum height=0.7cm, align=center},
+  fleche/.style={-Stealth, primary, thick}]
+  \node[bloc] (a) {Tester les trois Loopbacks (perte, RTT moyen sur 5 requêtes)};
+  \node[bloc, below=of a] (b) {Collecter CPU, mémoire, uptime et interfaces};
+  \node[bloc, below=of b] (c) {Calculer le score et l'état};
+  \node[bloc, below=of c] (d) {Écrire le rapport CSV horodaté sur la bootflash};
+  \node[bloc, below=of d] (e) {Supprimer les rapports de plus de 7 jours};
+  \draw[fleche] (a) -- (b);
+  \draw[fleche] (b) -- (c);
+  \draw[fleche] (c) -- (d);
+  \draw[fleche] (d) -- (e);
+\end{tikzpicture}
+\caption{Organigramme de fonctionnement du script.}
+\label{fig:organigramme_script}
 \end{figure}
 
 \subsection{Tests de connectivité}
 
-Chaque Loopback reçoit quatre requêtes ICMP. Le script extrait de la sortie le taux de perte et
-le RTT moyen.
+Chaque Loopback reçoit cinq requêtes ICMP. Le script extrait de la sortie du \texttt{ping}
+le taux de perte et le RTT moyen. Un code de retour non nul, qui signale une perte totale,
+n'interrompt pas l'analyse.
 
 \begin{lstlisting}[language=Python, caption={Test de connectivité (Python 2.7).}, label={lst:ping}]
-def ping(ip):
-    p = subprocess.Popen(["ping", "-c", "4", "-W", "2", ip],
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    out = p.communicate()[0]
-    loss = re.search(r"([\d.]+)% packet loss", out)
-    rtt = re.search(r"= [\d.]+/([\d.]+)/", out)
-    return (float(loss.group(1)) if loss else 100.0,
-            float(rtt.group(1)) if rtt else None)
+def tester_ping(ip):
+    try:
+        sortie = subprocess.check_output(
+            ["ping", "-c", str(NB_PINGS), "-W", "1", ip],
+            stderr=subprocess.STDOUT)
+    except subprocess.CalledProcessError as exc:
+        sortie = exc.output          # ping renvoie 1 si 100 % de perte
+    except OSError:
+        return 100.0, None
+    sortie = sortie.decode("utf-8", "replace")
+    perte = 100.0
+    m = re.search(r"([\d.]+)% packet loss", sortie)
+    if m:
+        perte = float(m.group(1))
+    rtt = None
+    m = re.search(r"= [\d.]+/([\d.]+)/[\d.]+", sortie)
+    if m:
+        rtt = float(m.group(1))
+    return perte, rtt
 \end{lstlisting}
 
 \subsection{Collecte des informations système}
 
 Le module \texttt{cli} exécute les commandes IOS XE directement depuis Guest Shell, sans
-connexion SSH ni mot de passe dans le code.
+connexion SSH ni mot de passe dans le code. Une erreur de commande est journalisée et la valeur
+correspondante reste vide, sans interrompre le script.
 
 \begin{lstlisting}[language=Python, caption={Collecte par le module cli.}, label={lst:collecte}]
-from cli import execute
+def commande_ios(commande):
+    if cli is None:
+        return ""
+    try:
+        return cli.execute(commande)
+    except Exception as exc:
+        journal("Erreur commande '%s' : %s" % (commande, exc))
+        return ""
 
-def chercher(commande, motif):
-    m = re.search(motif, execute(commande))
-    return m.group(1).strip() if m else None
+def lire_cpu():
+    texte = commande_ios("show processes cpu | include CPU utilization")
+    m = re.search(r"one minute: (\d+)%", texte)
+    return int(m.group(1)) if m else None
 
-cpu = chercher("show processes cpu | include CPU utilization",
-               r"five minutes: (\d+)%")
-mem = chercher("show platform resources",
-               r"DRAM\s+\d+MB\((\d+)%\)")
-uptime = chercher("show version | include uptime", r"uptime is (.+)")
-interfaces = execute("show ip interface brief")
+def lire_memoire():
+    texte = commande_ios("show memory statistics")
+    for ligne in texte.splitlines():
+        champs = ligne.split()
+        if champs and champs[0] == "Processor" and len(champs) >= 5:
+            total, utilise = int(champs[2]), int(champs[3])
+            return round(100.0 * utilise / total, 1)
+    return None
 \end{lstlisting}
 
-Seules les interfaces utiles à la maquette sont évaluées (Loopback1 à 3,
-VirtualPortGroup0 et Gi0/0/1), afin que les ports non câblés ne faussent pas le résultat.
+Le CPU est la moyenne sur une minute et la mémoire est le taux d'utilisation du pool
+\emph{Processor}. L'uptime provient de \texttt{show version} et les interfaces de
+\texttt{show ip interface brief}. Le script évalue les interfaces administrativement actives et
+ignore celles à l'état \emph{administratively down}. Les ports non câblés doivent donc rester
+désactivés (\texttt{shutdown}) pour ne pas pénaliser le score.
 
 \subsection{Évaluation de l'état de santé}
 
-Un ping en échec place la cible à l'état \emph{Critique}. Le dépassement d'un autre seuil la
-place à l'état \emph{Avertissement} ; sinon, elle est à l'état \emph{Bon}. Un score sur 100
-complète cet état à titre indicatif (tableau~\ref{tab:seuils}).
+Le script calcule un score sur 100 pour le routeur, puis en déduit un état : \emph{Bon} à
+partir de 80, \emph{Avertissement} de 50 à 79, \emph{Critique} en dessous de 50. Les
+pénalités sont celles du tableau~\ref{tab:seuils}.
 
 \begin{table}[H]
-  \centering
-  \begin{tabularx}{\textwidth}{X l c}
-    \toprule
-    \textbf{Indicateur} & \textbf{Seuil} & \textbf{Pénalité} \\
-    \midrule
-    Ping & perte de 100 \% & score nul \\
-    Perte de paquets & supérieure à 0 \% & 20 \\
-    RTT moyen & supérieur à 100 ms & 10 \\
-    CPU (cinq minutes) & supérieur à 80 \% & 20 \\
-    Mémoire (DRAM) & supérieure à 75 \% & 15 \\
-    Interfaces supervisées & par interface \emph{down} & 15 \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Seuils et pénalités.}
-  \label{tab:seuils}
+\centering
+\begin{tabularx}{\textwidth}{X l c}
+\toprule
+\textbf{Indicateur} & \textbf{Seuil} & \textbf{Pénalité} \\
+\midrule
+Ping d'une cible & perte de 100 \% & 25 \\
+Ping d'une cible & perte comprise entre 0 et 100 \% & 10 \\
+Ping d'une cible & RTT moyen supérieur à 50 ms & 5 \\
+CPU (une minute) & supérieur à 80 \% & 15 \\
+Mémoire (pool Processor) & supérieure à 85 \% & 15 \\
+Interfaces supervisées & par interface \emph{down} & 5 \\
+\bottomrule
+\end{tabularx}
+\caption{Seuils et pénalités du score de santé.}
+\label{tab:seuils}
 \end{table}
 
-Le CPU, la mémoire et les interfaces décrivent le routeur dans son ensemble : ces pénalités
-s'appliquent aux trois cibles. Une valeur non collectée est signalée dans le rapport et n'est
-pas pénalisée.
+Les pénalités de ping s'appliquent à chacune des trois cibles. Le CPU, la mémoire et les
+interfaces décrivent le routeur dans son ensemble. Une valeur non collectée est signalée par un
+tiret dans le rapport et n'est pas pénalisée. Le score et l'état étant globaux, ils sont
+identiques sur les trois lignes du rapport.
+
+\begin{lstlisting}[language=Python, caption={Calcul du score.}, label={lst:score}]
+def calculer_score(resultats_ping, cpu, memoire, nb_down):
+    score = 100
+    for _, _, perte, rtt in resultats_ping:
+        if perte >= 100:
+            score -= 25
+        elif perte > 0:
+            score -= 10
+        elif rtt is not None and rtt > SEUIL_RTT:
+            score -= 5
+    if cpu is not None and cpu > SEUIL_CPU:
+        score -= 15
+    if memoire is not None and memoire > SEUIL_MEMOIRE:
+        score -= 15
+    score -= 5 * nb_down
+    score = max(score, 0)
+    etat = "Bon" if score >= 80 else \
+           "Avertissement" if score >= 50 else "Critique"
+    return score, etat
+\end{lstlisting}
 
 \subsection{Génération du rapport}
 
-Chaque exécution produit un fichier \texttt{rapport\_AAAA-MM-JJ\_HHhMMmSS.csv}. Il contient une
-ligne par Loopback : date, cible, adresse, perte, RTT, CPU, mémoire, uptime, interfaces
-\emph{down}, score et état. Le séparateur « ; » facilite son ouverture dans Excel.
+Chaque exécution produit un fichier \texttt{rapport\_AAAAMMJJ\_HHMMSS.csv} dans le dossier
+\texttt{bootflash:supervision/rapports/}. Il contient une ligne par Loopback : date,
+équipement, cible, adresse, ping, RTT, perte, CPU, mémoire, interfaces, uptime, score et état.
+Le séparateur « ; » facilite son ouverture dans Excel.
+
+Le fichier est d'abord écrit sous un nom temporaire, puis renommé. Le PC ne peut ainsi jamais
+récupérer un rapport incomplet. Les rapports de plus de sept jours sont supprimés à la fin de
+chaque exécution, afin de ne pas remplir la \texttt{bootflash}.
+
+\begin{lstlisting}[language=Python, caption={Écriture atomique et purge.}, label={lst:csv}]
+chemin = os.path.join(DOSSIER_RAPPORTS, "rapport_%s.csv" % horodatage)
+ecrire_csv(chemin + ".tmp", lignes)
+os.rename(chemin + ".tmp", chemin)
+journal("Rapport ecrit : %s" % chemin)
+purger_anciens()
+\end{lstlisting}
+
+Le script conserve une fonction d'envoi par SFTP, désactivée par le paramètre
+\texttt{SFTP\_ACTIF = False}. Elle constitue une solution de repli si le PC ne peut pas
+récupérer lui-même les rapports.
 
 %---------------------------------------------------------------------
-\section{Envoi et archivage des résultats sur le poste distant}
+\section{Préparation de l'accès SSH et SCP au routeur}
+\label{sec:ssh_scp}
+
+Pour récupérer les rapports, le PC se connecte au routeur en SSH et copie les fichiers en SCP.
+Cette méthode ne demande ni serveur SSH sur le PC, ni règle de pare-feu, ni droit
+administrateur sur le poste. Elle nécessite en revanche d'activer SSH et SCP sur le routeur
+\avalider.
+
+\begin{lstlisting}[caption={Activation de SSH, du compte superviseur et de SCP.}, label={lst:ssh}]
+configure terminal
+hostname ISR4451
+ip domain name supervision.local
+crypto key generate rsa modulus 2048
+ip ssh version 2
+username superviseur privilege 15 secret MotDePasseRouteur
+aaa new-model
+aaa authentication login default local
+aaa authorization exec default local
+ip scp server enable
+event manager session cli username superviseur
+ip access-list standard SSH_PC
+ permit 192.168.2.29
+line vty 0 4
+ access-class SSH_PC in
+ transport input ssh
+end
+show ip ssh
+\end{lstlisting}
+
+Le rôle de ces commandes est le suivant :
+\begin{itemize}
+  \item \texttt{hostname} et \texttt{ip domain name} sont obligatoires pour générer la clé RSA
+        du routeur, qui active le serveur SSH ;
+  \item \texttt{ip ssh version 2} n'accepte que SSH version~2 ;
+  \item le compte \texttt{superviseur} est de niveau 15, niveau exigé par SCP ;
+  \item \texttt{aaa new-model} et les deux lignes \texttt{aaa} font vérifier les connexions par
+        les comptes locaux et accordent le niveau 15 dès l'ouverture de session ;
+  \item \texttt{ip scp server enable} active le serveur SCP ;
+  \item \texttt{event manager session cli username} permet à l'applet EEM
+        (section~\ref{sec:automatisation}) d'exécuter des commandes une fois l'AAA activé ;
+  \item l'ACL \texttt{SSH\_PC} et \texttt{transport input ssh} limitent l'accès aux seules
+        connexions SSH issues du PC de supervision.
+\end{itemize}
+
+Le mot de passe \texttt{MotDePasseRouteur} est un exemple : il est choisi à la mise en œuvre et
+n'est pas reproduit dans ce rapport. La commande \texttt{show ip ssh} doit afficher
+\emph{SSH Enabled - version 2.0}.
+
+Sur le PC, les scripts s'appuient sur trois bibliothèques Python~3 installées dans le compte de
+l'utilisateur : Paramiko (SSH), \texttt{scp} (copie de fichiers) et ReportLab (génération de
+PDF).
+
+\begin{lstlisting}[caption={Installation des bibliothèques sur le PC (PowerShell).}]
+python -m pip install --user "paramiko<4" scp reportlab
+\end{lstlisting}
+
+La version de Paramiko est volontairement limitée à la série~3 : les versions~4 et suivantes ont
+supprimé les algorithmes \texttt{ssh-rsa} et \texttt{diffie-hellman-group14-sha1}, qui sont
+les seuls que connaît IOS~XE~16.6.
+
+L'authentification se fait d'abord par mot de passe, renseigné dans le script. Une
+amélioration de sécurité consiste à le remplacer par une clé SSH : le PC génère une paire de
+clés, la clé publique est enregistrée sur le routeur dans \texttt{ip ssh pubkey-chain}, puis le
+mot de passe est effacé du script, qui utilise alors la clé automatiquement \avalider.
+
+%---------------------------------------------------------------------
+\section{Récupération et archivage des résultats sur le poste distant}
 \label{sec:envoi}
 
-Le rapport est transféré vers le PC de supervision par SFTP, protocole chiffré, au moyen du
-client \texttt{sftp} du système et d'une authentification par clé SSH. La présence des outils
-\texttt{sftp} et \texttt{ssh-keygen}, ainsi que le transfert, restent à vérifier \avalider.
+\subsection{Principe}
 
-\begin{lstlisting}[caption={Préparation de la clé SSH dans Guest Shell.}]
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-ssh-keygen -t rsa -b 4096 -N "" -f ~/.ssh/id_rsa
-cat ~/.ssh/id_rsa.pub
+Le PC de supervision récupère lui-même les rapports. Trois scripts se répartissent le travail
+(tableau~\ref{tab:scripts}) et la figure~\ref{fig:chaine} montre le trajet d'un rapport.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Script} & \textbf{S'exécute sur} & \textbf{Rôle} \\
+\midrule
+\texttt{supervision.py} & Routeur (Guest Shell, Python 2.7) & Pings, collecte, score, rapport CSV sur la bootflash \\
+\texttt{recuperer\_csv.py} & PC (Python 3, Paramiko) & Connexion SSH, téléchargement SCP des CSV, envoi de fichiers vers le routeur \\
+\texttt{csv\_vers\_pdf.py} & PC (Python 3, ReportLab) & Conversion de chaque CSV en rapport PDF \\
+\bottomrule
+\end{tabularx}
+\caption{Répartition des scripts.}
+\label{tab:scripts}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.7cm,
+  every node/.style={font=\footnotesize},
+  bloc/.style={rectangle, rounded corners=2pt, draw=primary, thick, fill=primary!10,
+    text width=2.7cm, minimum height=1.2cm, align=center},
+  fleche/.style={-Stealth, primary, thick}]
+  \node[bloc] (a) {Guest Shell\\\texttt{supervision.py}};
+  \node[bloc, right=of a] (b) {Bootflash\\rapports CSV};
+  \node[bloc, right=of b] (c) {PC\\SSH + SCP\\(\texttt{recuperer\_csv.py})};
+  \node[bloc, right=of c] (d) {PC\\rapports PDF\\(\texttt{csv\_vers\_pdf.py})};
+  \draw[fleche] (a) -- node[above]{5 min} (b);
+  \draw[fleche] (c) -- node[above]{SCP} (b);
+  \draw[fleche] (c) -- node[above]{} (d);
+\end{tikzpicture}
+\caption{Trajet d'un rapport, du routeur au PDF.}
+\label{fig:chaine}
+\end{figure}
+
+\subsection{Récupération par SSH et SCP}
+
+Toutes les 60~secondes, \texttt{recuperer\_csv.py} se connecte au routeur, liste le contenu de
+\texttt{bootflash:supervision/rapports/}, télécharge les rapports qui manquent sur le PC, puis
+lance la conversion en PDF. IOS~XE n'exécute qu'une commande par connexion SSH : le script ouvre
+donc une connexion pour la liste, puis une par fichier téléchargé.
+
+\begin{lstlisting}[language=Python, caption={Connexion et téléchargement (extrait simplifié).}, label={lst:scp}]
+def connecter():
+    client = paramiko.SSHClient()
+    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    client.connect(ROUTEUR, username=UTILISATEUR, **identifiants,
+        look_for_keys=False, allow_agent=False, timeout=10,
+        # IOS XE 16.6 ne connait que la signature RSA historique
+        disabled_algorithms={"pubkeys": ["rsa-sha2-512", "rsa-sha2-256"]})
+    return client
+
+def telecharger(nom, destination):
+    client = connecter()
+    try:
+        with SCPClient(client.get_transport(),
+                       sanitize=lambda chemin: chemin) as scp:
+            scp.get(DOSSIER_ROUTEUR + nom, destination)
+    finally:
+        client.close()
 \end{lstlisting}
 
-La clé publique est autorisée sur le serveur OpenSSH du PC. Une première connexion manuelle
-permet de vérifier et d'enregistrer la clé du serveur. Le script envoie ensuite chaque rapport
-sans saisie :
+Plusieurs précautions rendent la récupération fiable. Le fichier est téléchargé dans un dossier
+temporaire puis déplacé en une seule opération, de sorte que le convertisseur ne voit jamais de
+fichier partiel. Un rapport déjà présent n'est pas retéléchargé : le PC conserve donc tous ses
+CSV, alors que le routeur n'en garde que sept jours. Si le routeur est injoignable, l'erreur est
+affichée et le script réessaie au passage suivant. Enfin, la clé du routeur est enregistrée à la
+première connexion dans un fichier dédié, puis vérifiée aux connexions suivantes.
 
-\begin{lstlisting}[language=Python, caption={Envoi SFTP avec nouvelles tentatives.}, label={lst:sftp}]
-def envoyer(fichier, destination, essais=3):
-    for i in range(essais):
-        p = subprocess.Popen(
-            ["sftp", "-b", "-", "-o", "BatchMode=yes",
-             "-o", "ConnectTimeout=10", destination],
-            stdin=subprocess.PIPE)
-        p.communicate('put "%s"\n' % fichier)
-        if p.returncode == 0:
-            return True
-        if i < essais - 1:
-            time.sleep(10)
-    return False
+Le même script permet de tester la connexion (\texttt{--test}, qui exécute \texttt{show clock})
+et de copier un fichier vers la \texttt{bootflash} (\texttt{--envoyer}). Cette dernière option
+sert à déployer \texttt{supervision.py} sur le routeur.
+
+\subsection{Conversion en rapport PDF}
+
+Pour chaque nouveau CSV, \texttt{csv\_vers\_pdf.py} génère un PDF de même nom dans le
+sous-dossier \texttt{pdf}. Le document comprend :
+\begin{itemize}
+  \item un bandeau coloré indiquant le score et l'état (vert pour \emph{Bon}, orange pour
+        \emph{Avertissement}, rouge pour \emph{Critique}) ;
+  \item un tableau de l'état de santé du routeur (CPU, mémoire, interfaces, uptime), dont les
+        valeurs sont colorées selon les seuils ;
+  \item un tableau de connectivité (adresse, résultat, RTT moyen et perte de chaque Loopback) ;
+  \item quatre courbes d'évolution (score, CPU, mémoire, RTT moyen) calculées sur les trente
+        derniers rapports.
+\end{itemize}
+
+Un CSV n'est converti que s'il n'a pas de PDF ou si le PDF est plus ancien que lui. Les CSV sont
+enregistrés dans le dossier \texttt{rapports} du compte de l'utilisateur et les PDF dans son
+sous-dossier \texttt{pdf}.
+
+%---------------------------------------------------------------------
+\section{Déploiement et automatisation}
+\label{sec:automatisation}
+
+\subsection{Déploiement du script sur le routeur}
+
+Le script est copié du PC vers la \texttt{bootflash} par SCP, puis installé dans Guest Shell et
+testé manuellement \avalider :
+
+\begin{lstlisting}[caption={Déploiement et premier test.}]
+# sur le PC (PowerShell)
+python recuperer_csv.py --envoyer supervision.py
+
+# sur le routeur (console)
+guestshell run mkdir -p /home/guestshell/supervision /bootflash/supervision/rapports
+guestshell run cp /bootflash/supervision.py /home/guestshell/supervision/
+guestshell run python /home/guestshell/supervision/supervision.py
+dir bootflash:supervision/rapports/
 \end{lstlisting}
 
-La destination est de la forme \texttt{utilisateur@10.10.10.2}. En cas d'échec, le rapport reste
-disponible dans Guest Shell. Sur le PC, les noms horodatés permettent de conserver l'historique.
+Le test est concluant lorsque la dernière ligne affichée par le script indique
+\texttt{Rapport ecrit} et que le CSV apparaît dans le répertoire. La chaîne complète est ensuite
+validée en lançant \texttt{python recuperer\_csv.py} sur le PC : le CSV est téléchargé, puis son
+PDF est créé.
 
-L'exécution périodique est confiée à une applet EEM, ici toutes les 15 minutes \avalider. Le
-paramètre \texttt{maxrun} laisse au script le temps de terminer, la limite par défaut étant de
+\subsection{Exécution périodique}
+
+Le routeur lance le script toutes les cinq minutes par une applet EEM. Le paramètre
+\texttt{maxrun} laisse au script le temps de terminer, la limite par défaut étant de
 20~secondes.
 
-\begin{lstlisting}[caption={Planification par EEM.}]
-event manager applet SUPERVISION
- event timer cron cron-entry "*/15 * * * *" maxrun 120
+\begin{lstlisting}[caption={Planification par EEM.}, label={lst:eem}]
+event manager applet SUPERVISION_GS
+ description Lance supervision.py toutes les 5 minutes
+ event timer watchdog time 300 maxrun 120
  action 1.0 cli command "enable"
- action 2.0 cli command "guestshell run python /home/guestshell/supervision.py"
+ action 2.0 cli command "guestshell run python /home/guestshell/supervision/supervision.py"
+ action 3.0 syslog msg "Supervision Guest Shell executee"
+\end{lstlisting}
+
+Le déclenchement se contrôle avec \texttt{show event manager history events}. Côté PC, la
+récupération s'exécute en arrière-plan avec \texttt{pythonw}, sans fenêtre. Un raccourci placé
+dans le dossier Démarrage du compte la relance à chaque ouverture de session, sans droits
+administrateur \avalider. Un rapport créé par le routeur toutes les cinq minutes
+est ainsi disponible en PDF sur le PC moins d'une minute plus tard.
+
+\subsection{Sauvegarde de la configuration}
+
+Une fois les tests validés, la configuration (SSH, compte, AAA, SCP, EEM) est enregistrée dans
+la configuration de démarrage, avec une copie de secours sur la \texttt{bootflash} :
+
+\begin{lstlisting}[caption={Sauvegarde de la configuration.}]
+write memory
+copy running-config bootflash:config_guestshell_backup.cfg
 \end{lstlisting}
 
 %---------------------------------------------------------------------
 \section{Conclusion}
 
-Ce chapitre a présenté la maquette, la mise en service de Guest Shell, la liaison prévue par
-le port dédié et la conception du script de supervision. Les éléments marqués
-« À valider » doivent être confirmés sur le routeur. Le chapitre suivant présente les
-scénarios de test et compare la solution à la méthode manuelle.
+Ce chapitre a présenté la maquette, la mise en service de Guest Shell et sa liaison au réseau
+par le port dédié Gi0/0/0. Il a décrit le script de supervision, qui dépose ses rapports sur la
+\texttt{bootflash}, puis la récupération de ces rapports par le PC en SCP et leur conversion en
+PDF, enfin l'automatisation par EEM. Les éléments marqués « À valider » doivent être confirmés
+sur le routeur. Le chapitre suivant présente les scénarios de test et compare la solution à la
+méthode manuelle.
