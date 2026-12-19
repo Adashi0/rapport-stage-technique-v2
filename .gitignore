@@ -1,0 +1,25 @@
+
+# Fichiers temporaires LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.listing
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Fichiers temporaires supplémentaires
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
