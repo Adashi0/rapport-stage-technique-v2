@@ -1,0 +1,130 @@
+%=====================================================================
+% ANNEXE A — Code source Python
+% Les scripts sont lus directement dans le dossier script_python/ :
+% l'annexe reste ainsi identique au code réellement déployé.
+%=====================================================================
+
+\chapter{Code source Python}
+\label{annexe:code}
+
+Cette annexe reproduit le code source complet des trois scripts de la solution, dont le
+fonctionnement est décrit aux sections~3.4 et~3.5 du rapport. Le
+tableau~\ref{tab:annexe_scripts} indique où s'exécute chacun d'eux et son rôle dans la chaîne
+de supervision.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|l|l|l|X|c|}
+\hline
+\rowcolor{primary}
+\textcolor{white}{\textbf{Script}} &
+\textcolor{white}{\textbf{Exécution}} &
+\textcolor{white}{\textbf{Python}} &
+\textcolor{white}{\textbf{Rôle}} &
+\textcolor{white}{\textbf{Lignes}} \\
+\hline
+\rowcolor{lightgray}
+\texttt{supervision.py} & Guest Shell & 2.7 &
+Teste les trois Loopback, collecte l'état du routeur, calcule le score et écrit le rapport
+CSV sur la \texttt{bootflash} & 259 \\
+\hline
+\texttt{recuperer\_csv.py} & PC Windows & 3 &
+Récupère les nouveaux rapports par SSH et SCP (Paramiko), puis lance leur conversion & 177 \\
+\hline
+\rowcolor{lightgray}
+\texttt{csv\_vers\_pdf.py} & PC Windows & 3 &
+Convertit chaque rapport CSV en PDF de deux pages (reportlab) & 453 \\
+\hline
+\end{tabularx}
+\caption{Scripts de la solution.}
+\label{tab:annexe_scripts}
+\end{table}
+
+\begin{remarque}
+Le code est reproduit tel qu'il est déployé. Les commentaires et les messages de
+\texttt{supervision.py} sont écrits sans accents, par précaution vis-à-vis de Python~2.7 et
+de la console du routeur. Le mot de passe du compte \texttt{superviseur},
+renseigné dans \texttt{recuperer\_csv.py} sur le PC de supervision, a été retiré de la version
+reproduite ici (\texttt{MOT\_DE\_PASSE = ""}).
+\end{remarque}
+
+%---------------------------------------------------------------------
+\section{Script de supervision : \texttt{supervision.py}}
+\label{annexe:supervision}
+
+Ce script s'exécute dans Guest Shell (CentOS~7, Python~2.7.5). Il est déclenché chaque minute
+par l'applet EEM \texttt{SUPERVISION\_GS} (section~3.4 du rapport) et n'utilise que la
+bibliothèque standard et le module \texttt{cli} de Cisco. Il est organisé en cinq étapes :
+
+\begin{itemize}[label=\textcolor{primary}{\ding{228}}]
+  \item \textbf{Ping} : \texttt{tester\_ping()} envoie cinq requêtes ICMP à chaque Loopback et
+        extrait le taux de perte et le RTT moyen de la sortie du \texttt{ping} Linux ;
+  \item \textbf{Collecte} : \texttt{lire\_nom\_routeur()}, \texttt{lire\_cpu()},
+        \texttt{lire\_memoire()}, \texttt{lire\_uptime()} et \texttt{lire\_interfaces()}
+        exécutent les commandes \texttt{show} par \texttt{commande\_ios()} ;
+  \item \textbf{Score} : \texttt{calculer\_score()} applique les pénalités du
+        tableau~3.2 du rapport et en déduit l'état ;
+  \item \textbf{Rapport} : \texttt{ecrire\_csv()} écrit le CSV dans un fichier temporaire,
+        renommé ensuite pour que le PC ne lise jamais un rapport incomplet ;
+  \item \textbf{Purge} : \texttt{garder\_derniers\_rapports()} ne conserve que les 10 rapports
+        les plus récents.
+\end{itemize}
+
+Les paramètres (cibles, nombre de pings, dossier des rapports, seuils) sont regroupés en tête
+du fichier.
+
+\lstinputlisting[language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+  caption={Script \texttt{supervision.py} (Guest Shell, Python 2.7).},
+  label={lst:annexe_supervision}]{script_python/supervision.py}
+
+%---------------------------------------------------------------------
+\section{Script de récupération : \texttt{recuperer\_csv.py}}
+\label{annexe:recuperer}
+
+Ce script s'exécute sur le PC de supervision, sous Python~3 et sans droits d'administrateur.
+Il se connecte au routeur (192.168.2.253) avec le compte \texttt{superviseur} et propose
+quatre modes :
+
+\begin{itemize}[label=\textcolor{primary}{\ding{228}}]
+  \item \texttt{--test} : teste la connexion SSH en affichant l'horloge du routeur ;
+  \item \texttt{--envoyer FICHIER} : copie un fichier du PC vers la \texttt{bootflash}
+        (dépôt de \texttt{supervision.py}) ;
+  \item sans option : récupère une seule fois les rapports manquants, puis s'arrête ;
+  \item \texttt{--surveiller} : recommence toutes les 30~secondes ; c'est le mode lancé en
+        arrière-plan par \texttt{pythonw}.
+\end{itemize}
+
+IOS~XE 16.6 n'exécute qu'une commande par connexion SSH : \texttt{connecter()} est donc appelée
+une fois pour lister les rapports, puis une fois par fichier téléchargé. Les options
+\texttt{disabled\_algorithms} et la vérification de la version de Paramiko (inférieure à~4)
+garantissent l'emploi de l'algorithme \texttt{ssh-rsa}, le seul accepté par le routeur.
+
+\lstinputlisting[language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+  caption={Script \texttt{recuperer\_csv.py} (PC, Python 3, Paramiko).},
+  label={lst:annexe_recuperer}]{script_python/recuperer_csv.py}
+
+%---------------------------------------------------------------------
+\section{Script de conversion : \texttt{csv\_vers\_pdf.py}}
+\label{annexe:pdf}
+
+Ce script est appelé par \texttt{recuperer\_csv.py} après chaque récupération ; il peut aussi
+être lancé seul. Pour chaque nouveau CSV, \texttt{creer\_pdf()} produit un PDF de deux pages
+avec la bibliothèque reportlab :
+
+\begin{itemize}[label=\textcolor{primary}{\ding{228}}]
+  \item \textbf{page 1} : en-tête avec le logo de l'ONDA (\texttt{entete\_logo()}), bandeau du
+        score et de l'état en couleur, état de santé du routeur, tableau des pings et état des
+        interfaces ;
+  \item \textbf{page 2} : quatre courbes d'évolution (score, CPU, mémoire et RTT moyen)
+        tracées par \texttt{courbe()} sur les 10 derniers rapports (\texttt{historique()}).
+\end{itemize}
+
+La fonction \texttt{garder\_derniers()} limite le dossier du PC aux 10 derniers rapports et à
+leurs PDF. La classe \texttt{CanvasNumerote} numérote les pages sous la forme « Page 1/2 ». Le
+fichier \texttt{logo\_onda.png} doit se trouver dans le même dossier que le script ; s'il est
+absent, le PDF est produit sans logo.
+
+\lstinputlisting[language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+  caption={Script \texttt{csv\_vers\_pdf.py} (PC, Python 3, reportlab).},
+  label={lst:annexe_pdf}]{script_python/csv_vers_pdf.py}

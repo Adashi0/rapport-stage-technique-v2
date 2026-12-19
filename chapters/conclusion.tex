@@ -1,0 +1,68 @@
+%=====================================================================
+% CONCLUSION GÉNÉRALE
+%=====================================================================
+\newpage
+\chapter*{Conclusion Générale}
+\addcontentsline{toc}{chapter}{Conclusion Générale}
+\markboth{Conclusion Générale}{Conclusion Générale}
+
+Ce stage, réalisé au sein du \acs{CRCSNA} de Casablanca, avait pour objectif d'automatiser une
+partie de la supervision du réseau \acs{RINAM} en exploitant les capacités d'automatisation de
+Cisco IOS XE. Il répondait à une problématique concrète : les vérifications de l'état des
+équipements et de la connectivité, réalisées manuellement, sont répétitives, exposées aux erreurs
+humaines et ne laissent pas d'historique exploitable.
+
+\section*{Bilan du travail réalisé}
+
+Les tâches du cahier des charges ont été menées à terme. L'étude de l'architecture du réseau
+RINAM et de l'environnement Cisco IOS XE a permis de retenir \textit{Guest Shell}, un conteneur
+Linux intégré au routeur, comme support d'exécution de la solution. Guest Shell a été installé et
+configuré sur un routeur de maquette Cisco ISR 4451-X, puis relié au réseau local par le port
+physique dédié GigabitEthernet0/0/0.
+
+Un script Python exécuté dans Guest Shell teste la connectivité vers trois interfaces
+\textit{Loopback}, relève l'état de santé du routeur (CPU, mémoire, uptime et interfaces), en
+déduit un score et un état, puis produit un rapport CSV horodaté. Son exécution est planifiée par
+une applet \acs{EEM}. Les contraintes de l'environnement, en particulier l'absence de droits
+d'administrateur sur le poste de supervision et l'absence de serveur SFTP sur IOS XE 16.6, ont
+conduit à inverser le sens du transfert : c'est le poste distant qui récupère les rapports par SCP,
+avant de les convertir en PDF et de les archiver.
+
+La phase de validation a confirmé le bon fonctionnement de la solution. Les pannes d'une ou de
+deux cibles sont détectées et reflétées dans le score, le retour à l'état normal est automatique,
+et les incidents de la chaîne de récupération (mot de passe erroné, routeur injoignable) sont
+signalés sans interrompre la supervision. Comparée au relevé manuel, la solution fournit les mêmes
+valeurs en une quinzaine de secondes au lieu de trois minutes, sans erreur de saisie, sans
+présence de l'opérateur et avec un historique des rapports.
+
+\section*{Limites}
+
+Ce travail présente toutefois des limites. Le mot de passe du compte utilisé pour la récupération
+est stocké en clair sur le poste de supervision, et l'accès SSH au routeur n'est pas filtré par
+adresse source. La version d'IOS XE impose Python~2.7 dans Guest Shell. La solution ne supervise
+qu'un seul routeur, et les seuils du CPU et de la mémoire n'ont pas pu être validés en conditions
+de charge réelle, faute de pouvoir simuler une dégradation du réseau ou une charge élevée sur un
+équipement d'entreprise. Enfin, l'absence de synchronisation NTP décale les horodatages du routeur
+par rapport à ceux du poste distant.
+
+\section*{Perspectives}
+
+Plusieurs améliorations peuvent prolonger ce travail :
+\begin{itemize}
+  \item renforcer la sécurité par une authentification par clé SSH et un filtrage des lignes VTY
+        par liste de contrôle d'accès ;
+  \item synchroniser les équipements par NTP et adapter la période de l'applet EEM à
+        l'exploitation (par exemple 300~s) ;
+  \item ajouter des alertes par courrier électronique ou messagerie lorsque l'état devient
+        \emph{Critique} ;
+  \item étendre la supervision à plusieurs équipements du réseau RINAM, avec un score par
+        équipement, en s'appuyant sur SNMP ou NETCONF/RESTCONF ;
+  \item après une mise à jour d'IOS XE, passer à Python~3 et à un envoi des rapports par SFTP
+        initié par le routeur.
+\end{itemize}
+
+Sur le plan personnel, ce stage a permis de découvrir l'exploitation d'un réseau critique au
+service de la navigation aérienne et de mettre en pratique des compétences en administration
+des équipements Cisco, en programmation Python et en automatisation réseau. Il confirme que
+l'automatisation, même appliquée à des tâches simples, améliore la régularité, la fiabilité et la
+traçabilité de la supervision.

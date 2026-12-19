@@ -18,25 +18,29 @@ et les infrastructures critiques, intègrent désormais des fonctionnalités ava
 d'automatisation permettant d'améliorer l'efficacité des opérations d'administration.
 
 C'est dans ce contexte que ce stage a été réalisé au sein du
-\textbf{Centre Régional de Contrôle de la Sécurité de la Navigation Aérienne \ac{CRCSNA} de Casablanca},
-relevant de l'\textbf{Office National Des Aéroports \ac{ONDA}}.
+\textbf{Centre Régional de Contrôle de la Sécurité de la Navigation Aérienne (\acs{CRCSNA}) de Casablanca},
+relevant de l'\textbf{Office National Des Aéroports (\acs{ONDA})}, dans l'unité chargée du
+\textbf{Réseau IP de la Navigation Aérienne Marocaine (\acs{RINAM})}.
 Ce projet s'inscrit dans une démarche de modernisation des méthodes
-d'exploitation du réseau \textbf{RINAM}, en exploitant les capacités
-offertes par l'environnement \textbf{Guest Shell} des équipements Cisco IOS XE.
+d'exploitation de ce réseau, en exploitant
+les capacités offertes par l'environnement \textbf{Guest Shell} des équipements Cisco IOS XE.
+\acused{ONDA}%
 
 \section*{Problématique}
 
-Les opérations de supervision et de validation des équipements réseau sont encore
-largement réalisées de manière manuelle. Cette approche nécessite des interventions
+Au \acs{CRCSNA}, une partie des opérations de supervision du réseau RINAM, comme la vérification
+de l'état des équipements et de la connectivité entre les nœuds, est encore réalisée manuellement,
+par des commandes saisies directement sur les équipements Cisco. Cette approche nécessite des interventions
 répétitives, mobilise un temps important pour les équipes d'exploitation et augmente
-le risque d'erreurs humaines.
+le risque d'erreurs humaines. Elle ne produit pas non plus de rapport archivable de façon systématique.
 
 Face à ces contraintes, les fonctionnalités d'automatisation intégrées aux plateformes
 Cisco IOS XE offrent une opportunité de simplifier les tâches d'exploitation,
 d'améliorer la rapidité des diagnostics et d'accroître la fiabilité des opérations de supervision.
-La problématique de ce stage consiste ainsi à concevoir une solution capable d'automatiser
-les tests de connectivité et la collecte des résultats directement depuis les équipements Cisco,
-en exploitant l'environnement \textit{Guest Shell} et le langage Python.
+La problématique de ce stage est donc la suivante : comment exploiter l'environnement
+\textit{Guest Shell} de Cisco IOS XE et le langage Python pour automatiser les tests de connectivité,
+collecter les résultats et les rendre disponibles sur un poste distant, tout en améliorant la
+fiabilité et l'efficacité de l'exploitation du réseau RINAM ?
 
 \section*{Objectifs du projet}
 
@@ -48,9 +52,9 @@ Plus spécifiquement, il s'agit de :
 \begin{itemize}
     \item Étudier l'architecture du réseau RINAM ainsi que les fonctionnalités d'automatisation offertes par Cisco IOS XE ;
     \item Installer et configurer l'environnement \textit{Guest Shell} sur les équipements Cisco ;
-    \item Établir une connexion dédiée permettant l'exécution des scripts Python ;
-    \item Développer un script Python réalisant automatiquement des tests de connectivité vers plusieurs interfaces \textit{Loopback} ;
-    \item Transmettre les résultats obtenus vers un poste distant afin de faciliter leur consultation et leur archivage.
+    \item Établir une connexion à \textit{Guest Shell} via un port physique dédié ;
+    \item Développer un script Python réalisant automatiquement des tests de connectivité vers trois interfaces \textit{Loopback} et relevant l'état de santé du routeur (CPU, mémoire, interfaces) ;
+    \item Transmettre les résultats vers un poste distant, sous forme de rapports CSV convertis en PDF, afin de faciliter leur consultation et leur archivage.
 \end{itemize}
 
 \section*{Méthodologie adoptée}
@@ -58,21 +62,25 @@ Plus spécifiquement, il s'agit de :
 La démarche suivie repose sur une approche progressive comportant plusieurs étapes.
 Dans un premier temps, une étude de l'architecture du réseau \ac{RINAM} et de l'environnement
 Cisco IOS XE a été menée afin de comprendre le fonctionnement des équipements et
-les possibilités offertes par \textit{Guest Shell}. Ensuite, l'environnement d'exécution
-a été installé et configuré avant le développement de la solution logicielle en Python.
+les possibilités offertes par \textit{Guest Shell}. Ensuite, Guest Shell a été installé et configuré
+sur le routeur de maquette, puis relié au réseau local par un port dédié, avant le développement
+du script de supervision en Python. Son exécution périodique est planifiée par une applet
+\ac{EEM}, et le poste distant récupère les rapports par SCP pour les convertir en PDF.
 
-Une phase de validation a ensuite permis de vérifier le bon fonctionnement des
-scripts développés, d'évaluer les performances de la solution et de s'assurer que
-les résultats pouvaient être transmis automatiquement vers un poste distant.
+Une phase de validation a enfin permis de vérifier le comportement de la solution à travers
+plusieurs scénarios de panne, puis de la comparer à la méthode de relevé manuelle.
 
 \textbf{Structure du rapport :}
-Le présent rapport est structuré en cinq chapitres.
+Le présent rapport est structuré en quatre chapitres, suivis d'une conclusion générale.
 
 \begin{itemize}[label=\textcolor{primary}{\ding{228}}]
-  \item \textbf{Chapitre 1} — Présentation de l'organisme d'accueil et contexte du projet
-  \item \textbf{Chapitre 2} — Étude de l'existant et analyse des besoins
-  \item \textbf{Chapitre 3} — Étude des technologies utilisées
-  \item \textbf{Chapitre 4} — Conception et réalisation de la solution
-  \item \textbf{Chapitre 5} — Validation et évaluation
-  \item \textbf{Conclusion Générale} — Bilan du projet et perspectives d'amélioration
+  \item \textbf{Chapitre 1} — Contexte du projet et cahier des charges : présentation de l'organisme
+        d'accueil, de l'architecture existante du réseau RINAM, de la problématique et du cahier des charges ;
+  \item \textbf{Chapitre 2} — Étude technologique et solution proposée : Cisco IOS XE, Guest Shell,
+        Python, équipements et outils utilisés, et architecture de la solution ;
+  \item \textbf{Chapitre 3} — Réalisation de la solution : installation de Guest Shell, connexion
+        par le port dédié, script de supervision et récupération des rapports sur le poste distant ;
+  \item \textbf{Chapitre 4} — Validation et évaluation : scénarios de test, comparaison avec la
+        méthode manuelle, limites et améliorations possibles ;
+  \item \textbf{Conclusion générale} — Bilan du projet et perspectives d'amélioration.
 \end{itemize}

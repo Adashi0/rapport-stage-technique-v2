@@ -1,0 +1,64 @@
+% !TEX program = xelatex
+%=====================================================================
+% ANNEXES DU RAPPORT DE PFA — document autonome
+%
+% Se compile séparément du rapport (XeLaTeX), depuis la racine du dépôt :
+% il réutilise preamble.tex (même mise en forme que le rapport), le
+% dossier script_python/ (annexe A) et le dossier annexes/.
+%
+% Chaque annexe est un fichier du dossier annexes/. Une annexe dont le
+% fichier n'existe pas encore est ignorée.
+%=====================================================================
+\documentclass[12pt, a4paper, oneside]{report}
+
+\input{preamble}
+
+\hypersetup{pdftitle={Rapport PFA - Annexes}}
+
+\begin{document}
+\onehalfspacing
+
+%---------------------------------------------------------------------
+% Page de titre
+%---------------------------------------------------------------------
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\large\color{darkgray} Rapport de Projet de Fin d'Année}\par
+\vspace{1.5cm}
+{\fontsize{44}{52}\selectfont\bfseries\color{primary} Annexes}\par
+\vspace{1cm}
+{\color{secondary}\rule{0.6\textwidth}{1pt}}\par
+\vspace{1cm}
+\begin{minipage}{0.85\textwidth}
+\centering\large
+Développement d'une solution d'automatisation pour l'exploitation et la supervision des
+équipements Cisco IOS XE basée sur Guest Shell
+\end{minipage}\par
+\vspace{2cm}
+\begin{tabular}{>{\bfseries\color{primary}}l l}
+  Annexe A & Code source Python \\[4pt]
+  Annexe B & Configurations et commandes IOS XE \\[4pt]
+  Annexe C & Captures d'écran \\[4pt]
+  Annexe D & Planning prévisionnel et réalisé \\
+\end{tabular}
+\vfill
+{\color{darkgray} ONDA -- CRCSNA Casablanca, réseau RINAM}\par
+\end{titlepage}
+
+%---------------------------------------------------------------------
+% Table des matières des annexes
+%---------------------------------------------------------------------
+\tableofcontents
+\clearpage
+
+%---------------------------------------------------------------------
+% Annexes
+%---------------------------------------------------------------------
+\appendix
+\InputIfFileExists{annexes/annexe_a}{}{}   % A. Code source Python
+\InputIfFileExists{annexes/annexe_b}{}{}   % B. Configurations et commandes IOS XE
+\InputIfFileExists{annexes/annexe_c}{}{}   % C. Captures d'écran
+\InputIfFileExists{annexes/annexe_d}{}{}   % D. Planning prévisionnel et réalisé
+
+\end{document}

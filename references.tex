@@ -1,3 +1,6 @@
+%=====================================================================
+% RÉFÉRENCES
+%=====================================================================
 \newpage
 \thispagestyle{empty}
 \vspace*{\fill}
@@ -7,22 +10,40 @@
 \vspace{\fill}
 \newpage
 
+\chapter*{Références}
+\addcontentsline{toc}{chapter}{Références}
+\markboth{Références}{Références}
 
-\paragraph{Références techniques :Chapitre 3, section 3.4}
-\begin{itemize}
-    \item Cisco, \textit{IP Routing Configuration Guide, Cisco IOS XE 17.x -- Configuring Virtual Interfaces} :
-    \url{https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_ir-cfg-vir-if-xe.html}
-    \item IETF, \textit{RFC 792 -- Internet Control Message Protocol (ICMP)} :
-    \url{https://www.rfc-editor.org/rfc/rfc792}
-\end{itemize}
+Les ressources ci-dessous ont été consultées au cours du stage. Elles sont classées par thème.
 
+\section*{Interfaces Loopback et interfaces virtuelles}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*, series=refs]
+  \item Cisco Systems, \textit{IP Routing Configuration Guide, Cisco IOS XE 17.x -- Configuring
+        Virtual Interfaces}.\\
+        \url{https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_ir-cfg-vir-if-xe.html}
+  \item Cisco Systems, \textit{Cisco Secure Firewall ASA Series General Operations CLI
+        Configuration Guide, 9.18 -- Loopback Interfaces}.\\
+        \url{https://www.cisco.com/c/en/us/td/docs/security/asa/asa918/configuration/general/asa-918-general-config/interface-loopback.pdf}
+\end{enumerate}
 
-\paragraph{Références techniques :Chapitre 3, section 3.5}
-\begin{itemize}
-    \item OpenSSH, documentation de la commande SCP : \url{https://man.openbsd.org/scp}
-    \item Paramiko, documentation officielle SFTP : \url{https://docs.paramiko.org/en/stable/api/sftp.html}
-    \item IETF, RFC 959 -- File Transfer Protocol : \url{https://www.rfc-editor.org/rfc/rfc959}
-    \item IETF, RFC 9110 -- HTTP Semantics : \url{https://www.rfc-editor.org/rfc/rfc9110}
-    \item OpenSSH, SSH File Transfer Protocol (SFTP) : \url{https://www.ssh.com/academy/ssh/sftp-ssh-file-transfer-protocol}
-\end{itemize}
+\section*{Transfert de fichiers : SCP et SFTP}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*, resume=refs]
+  \item OpenBSD / OpenSSH, \textit{scp(1) -- Secure Copy}, page de manuel.\\
+        \url{https://man.openbsd.org/scp}
+  \item SSH Communications Security, \textit{SSH File Transfer Protocol (SFTP)}, SSH Academy.\\
+        \url{https://www.ssh.com/academy/ssh/sftp-ssh-file-transfer-protocol}
+  \item FingerInTheNet, \textit{Protocole SCP sur Cisco : guide}.\\
+        \url{https://www.fingerinthenet.com/protocole-scp-cisco-guide/}
+  \item IONOS, \textit{SCP (Secure Copy)}, Digital Guide.\\
+        \url{https://www.ionos.com/digitalguide/server/know-how/scp-secure-copy/}
+  \item Hostinger, \textit{How to Use the Linux SCP Command}, tutoriel.\\
+        \url{https://www.hostinger.com/tutorials/linux-scp-command/}
+\end{enumerate}
 
+\section*{Python et Paramiko}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*, resume=refs]
+  \item Paramiko, \textit{SFTP -- Documentation officielle de l'API}.\\
+        \url{https://docs.paramiko.org/en/stable/api/sftp.html}
+  \item Featurepreneur, \textit{SSH in Python using Paramiko}, Medium.\\
+        \url{https://medium.com/featurepreneur/ssh-in-python-using-paramiko-e08fd8a039f7}
+\end{enumerate}

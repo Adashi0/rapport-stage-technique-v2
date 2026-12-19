@@ -1,0 +1,289 @@
+%=====================================================================
+% ANNEXE B — Configurations et commandes IOS XE
+% Totalité des commandes de configuration saisies, dans l'ordre de
+% mise en place. Elles correspondent à la configuration relevée le
+% 19/12/2026 (show running-config). Le mot de passe est remplacé par
+% <mot_de_passe>.
+%=====================================================================
+
+
+\chapter{Configurations et commandes IOS XE}
+\label{annexe:config}
+
+Cette annexe regroupe la totalité des commandes de configuration saisies pour mettre en place
+la solution, dans l'ordre où elles ont été appliquées. Les sections~\ref{annexe:cfg_loopback}
+à~\ref{annexe:cfg_sauvegarde} détaillent chaque étape ; la section~\ref{annexe:cfg_complete}
+rassemble ensuite toutes les commandes du routeur en un seul bloc, qui permet de reconstruire
+la configuration sur un routeur vierge.
+
+Les commandes se saisissent dans la console du routeur (invite \texttt{ISR4451\#}), sauf
+celles de la section~\ref{annexe:cfg_pc}, qui se saisissent dans PowerShell sur le PC. Les
+commandes \texttt{guestshell run} se tapent elles aussi dans la console du routeur. Le mot de
+passe du compte \texttt{superviseur} est remplacé par \texttt{<mot\_de\_passe>}.
+
+%---------------------------------------------------------------------
+\section{Interfaces Loopback de test}
+\label{annexe:cfg_loopback}
+
+Les trois interfaces Loopback sont les cibles des tests de connectivité.
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Création des interfaces Loopback.}, label={lst:annexe_loopback}]
+configure terminal
+interface Loopback1
+ description cible de test 1
+ ip address 1.1.1.1 255.255.255.255
+interface Loopback2
+ description cible de test 2
+ ip address 2.2.2.2 255.255.255.255
+interface Loopback3
+ description cible de test 3
+ ip address 3.3.3.3 255.255.255.255
+end
+\end{lstlisting}
+
+%---------------------------------------------------------------------
+\section{Service IOx et interface VirtualPortGroup0}
+\label{annexe:cfg_iox}
+
+La commande \texttt{iox} active le service d'hébergement d'applications.
+\texttt{VirtualPortGroup0} est l'interface virtuelle qui relie le routeur au conteneur et sert
+de passerelle à Guest Shell.
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Activation d'IOx et création de VirtualPortGroup0.}, label={lst:annexe_iox}]
+configure terminal
+iox
+interface VirtualPortGroup0
+ description LIEN-GUESTSHELL
+ ip address 192.168.35.1 255.255.255.0
+ no shutdown
+end
+\end{lstlisting}
+
+%---------------------------------------------------------------------
+\section{Activation de Guest Shell}
+\label{annexe:cfg_guestshell}
+
+En IOS XE 16.6, Guest Shell s'active par une seule commande du mode privilégié, sans les
+paramètres \texttt{gateway} et \texttt{netmask} des versions plus récentes. Cette commande
+n'apparaît donc pas dans le \texttt{running-config}. Une première instance, créée lors d'un
+essai avec une autre adresse, a été arrêtée par \texttt{guestshell disable} avant d'être
+recréée avec l'adresse 192.168.35.2.
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Activation de Guest Shell (IOS XE 16.6).}, label={lst:annexe_guestshell}]
+guestshell disable
+guestshell enable VirtualPortGroup 0 guest-ip 192.168.35.2 name-server 8.8.8.8
+\end{lstlisting}
+
+%---------------------------------------------------------------------
+\section{Port physique dédié et traduction d'adresses}
+\label{annexe:cfg_nat}
+
+Le port GigabitEthernet0/0/0 relie le routeur au réseau local du PC de supervision.
+\texttt{VirtualPortGroup0} est l'interface \emph{inside} et GigabitEthernet0/0/0 l'interface
+\emph{outside} : l'adresse de Guest Shell est traduite en celle du port (NAT avec surcharge).
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Port dédié et NAT.}, label={lst:annexe_nat}]
+configure terminal
+interface GigabitEthernet0/0/0
+ description lien vers LAN du PC de supervision
+ ip address 192.168.2.253 255.255.255.0
+ ip nat outside
+ no shutdown
+interface VirtualPortGroup0
+ ip nat inside
+ip access-list standard NAT_GUESTSHELL
+ permit 192.168.35.0 0.0.0.255
+ip nat inside source list NAT_GUESTSHELL interface GigabitEthernet0/0/0 overload
+end
+\end{lstlisting}
+
+%---------------------------------------------------------------------
+\section{Identité du routeur, AAA, SSH et SCP}
+\label{annexe:cfg_ssh}
+
+Ces commandes permettent au PC de se connecter au routeur en SSH et d'y copier des fichiers en
+SCP :
+
+\begin{itemize}[label=\textcolor{primary}{\ding{228}}]
+  \item \texttt{hostname} et \texttt{ip domain name} sont nécessaires à la création de la clé
+        RSA, qui active le serveur SSH ;
+  \item le compte \texttt{superviseur} est de niveau~15, niveau exigé par SCP ;
+  \item les lignes \texttt{aaa} font vérifier les connexions avec les comptes locaux et donnent
+        à l'utilisateur son niveau dès l'ouverture de session ;
+  \item les lignes VTY n'acceptent que SSH. L'ACL \texttt{SSH\_PC} est définie mais n'est pas
+        appliquée aux lignes VTY (section~3.5 du rapport).
+\end{itemize}
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Identité, AAA, SSH et SCP.}, label={lst:annexe_ssh}]
+configure terminal
+hostname ISR4451
+ip domain name supervision.local
+crypto key generate rsa modulus 2048
+ip ssh version 2
+username superviseur privilege 15 secret <mot_de_passe>
+aaa new-model
+aaa authentication login default local
+aaa authorization exec default local
+ip scp server enable
+ip access-list standard SSH_PC
+ permit 192.168.2.29
+line vty 0 4
+ transport input ssh
+end
+\end{lstlisting}
+
+Après \texttt{aaa new-model}, la console demande à son tour un nom d'utilisateur et un mot de
+passe : ceux du compte \texttt{superviseur}.
+
+%---------------------------------------------------------------------
+\section{Déploiement du script de supervision}
+\label{annexe:cfg_deploiement}
+
+Le script est copié du PC vers la \texttt{bootflash} par SCP, puis installé dans son dossier de
+Guest Shell. Le dossier des rapports est créé sur la \texttt{bootflash}, où le PC vient les
+chercher.
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Dépôt du script (PC, PowerShell).}, label={lst:annexe_envoi}]
+python recuperer_csv.py --envoyer supervision.py
+\end{lstlisting}
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Installation du script dans Guest Shell (console du routeur).}, label={lst:annexe_installation}]
+guestshell run mkdir -p /home/guestshell/supervision /bootflash/supervision/rapports
+guestshell run cp /bootflash/supervision.py /home/guestshell/supervision/
+\end{lstlisting}
+
+%---------------------------------------------------------------------
+\section{Planification par EEM}
+\label{annexe:cfg_eem}
+
+L'applet \texttt{SUPERVISION\_GS} lance le script toutes les 60~secondes pendant la phase de
+test. La commande \texttt{event manager session cli username} permet à EEM d'exécuter des
+commandes une fois l'AAA activée. Le paramètre \texttt{maxrun} laisse au script le temps de
+terminer, tout en restant inférieur à l'intervalle.
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Applet EEM, réglage de test (toutes les minutes).}, label={lst:annexe_eem}]
+configure terminal
+event manager session cli username superviseur
+event manager applet SUPERVISION_GS
+ description Lance supervision.py toutes les 1 minutes (test)
+ event timer watchdog time 60 maxrun 50
+ action 1.0 cli command "enable"
+ action 2.0 cli command "guestshell run python /home/guestshell/supervision/supervision.py"
+end
+\end{lstlisting}
+
+Pour l'exploitation, l'intervalle prévu est de cinq minutes. Seule la ligne \texttt{event}
+change :
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Applet EEM, réglage d'exploitation (toutes les 5 minutes).}, label={lst:annexe_eem_prod}]
+configure terminal
+event manager applet SUPERVISION_GS
+ description Lance supervision.py toutes les 5 minutes
+ event timer watchdog time 300 maxrun 120
+end
+\end{lstlisting}
+
+%---------------------------------------------------------------------
+\section{Configuration du PC de supervision}
+\label{annexe:cfg_pc}
+
+Sur le PC, les bibliothèques Python sont installées sous le compte de l'utilisateur, sans
+droits d'administrateur. Un raccourci placé dans le dossier Démarrage du compte lance ensuite
+\texttt{recuperer\_csv.py} en arrière-plan (\texttt{pythonw}) à chaque ouverture de session.
+Les commandes se saisissent dans PowerShell, depuis le dossier des scripts.
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Installation des bibliothèques (PC, PowerShell).}, label={lst:annexe_pip}]
+python -m pip install --user "paramiko<4" scp reportlab
+\end{lstlisting}
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Lancement automatique de la récupération (PC, PowerShell).}, label={lst:annexe_demarrage}]
+$py = (Get-Command pythonw).Source
+$r = New-Object -ComObject WScript.Shell
+$l = $r.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\Supervision PDF.lnk")
+$l.TargetPath = $py
+$l.Arguments = "`"$env:USERPROFILE\Documents\supervision\recuperer_csv.py`" --surveiller"
+$l.Save()
+Start-Process $py "`"$env:USERPROFILE\Documents\supervision\recuperer_csv.py`" --surveiller"
+\end{lstlisting}
+
+%---------------------------------------------------------------------
+\section{Sauvegarde de la configuration}
+\label{annexe:cfg_sauvegarde}
+
+La configuration active est enregistrée dans la configuration de démarrage, pour qu'elle
+survive à un redémarrage du routeur.
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Sauvegarde de la configuration.}, label={lst:annexe_sauvegarde}]
+write memory
+\end{lstlisting}
+
+%---------------------------------------------------------------------
+\section{Récapitulatif : configuration complète du routeur}
+\label{annexe:cfg_complete}
+
+Le listing~\ref{lst:annexe_complete} rassemble, dans l'ordre, toutes les commandes du routeur
+présentées dans cette annexe. Saisi sur un routeur ISR~4451-X vierge sous IOS XE 16.6, il
+reproduit la configuration de la solution (réglage de test de l'applet EEM).
+
+\begin{lstlisting}[language={}, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, caption={Configuration complète du routeur (console).}, label={lst:annexe_complete}]
+configure terminal
+! --- Identite, AAA, SSH et SCP
+hostname ISR4451
+ip domain name supervision.local
+crypto key generate rsa modulus 2048
+ip ssh version 2
+username superviseur privilege 15 secret <mot_de_passe>
+aaa new-model
+aaa authentication login default local
+aaa authorization exec default local
+ip scp server enable
+ip access-list standard SSH_PC
+ permit 192.168.2.29
+line vty 0 4
+ transport input ssh
+! --- Interfaces Loopback de test
+interface Loopback1
+ description cible de test 1
+ ip address 1.1.1.1 255.255.255.255
+interface Loopback2
+ description cible de test 2
+ ip address 2.2.2.2 255.255.255.255
+interface Loopback3
+ description cible de test 3
+ ip address 3.3.3.3 255.255.255.255
+! --- IOx et VirtualPortGroup0
+iox
+interface VirtualPortGroup0
+ description LIEN-GUESTSHELL
+ ip address 192.168.35.1 255.255.255.0
+ ip nat inside
+ no shutdown
+! --- Port dedie et NAT
+interface GigabitEthernet0/0/0
+ description lien vers LAN du PC de supervision
+ ip address 192.168.2.253 255.255.255.0
+ ip nat outside
+ no shutdown
+ip access-list standard NAT_GUESTSHELL
+ permit 192.168.35.0 0.0.0.255
+ip nat inside source list NAT_GUESTSHELL interface GigabitEthernet0/0/0 overload
+! --- Planification EEM (test : toutes les minutes)
+event manager session cli username superviseur
+event manager applet SUPERVISION_GS
+ description Lance supervision.py toutes les 1 minutes (test)
+ event timer watchdog time 60 maxrun 50
+ action 1.0 cli command "enable"
+ action 2.0 cli command "guestshell run python /home/guestshell/supervision/supervision.py"
+end
+! --- Guest Shell et script (mode privilegie)
+guestshell enable VirtualPortGroup 0 guest-ip 192.168.35.2 name-server 8.8.8.8
+guestshell run mkdir -p /home/guestshell/supervision /bootflash/supervision/rapports
+guestshell run cp /bootflash/supervision.py /home/guestshell/supervision/
+! --- Sauvegarde
+write memory
+\end{lstlisting}
+
+Avant \texttt{guestshell enable}, les services IOx doivent être à l'état \emph{Running}
+(\texttt{show iox-service}), ce qui peut prendre quelques minutes après la commande \texttt{iox}.
+La commande \texttt{guestshell run cp} suppose que \texttt{supervision.py} a déjà été déposé
+sur la \texttt{bootflash} depuis le PC (listing~\ref{lst:annexe_envoi}).

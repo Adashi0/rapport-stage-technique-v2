@@ -7,25 +7,30 @@
 \markboth{Résumé}{Résumé}
 
 Dans le cadre de la formation d'Ingénieur Électronicien de la Sécurité de la Circulation Aérienne
-\ac{IESCA} à l'Académie Internationale Mohammed VI de l'Aviation Civile \ac{AIAC}, ce stage a été réalisé
-au sein du Centre Régional de Contrôle de la Sécurité de la Navigation Aérienne \ac{CRCSNA} de Casablanca.
-Il s'inscrit dans une démarche d'amélioration de l'exploitation et de la supervision des infrastructures
-réseau utilisées pour les services de la navigation aérienne.
+(\acs{IESCA}) à l'Académie Internationale Mohammed VI de l'Aviation Civile (\acs{AIAC}), ce stage a été
+réalisé au sein du Centre Régional de Contrôle de la Sécurité de la Navigation Aérienne (\acs{CRCSNA})
+de Casablanca, dans l'unité chargée du Réseau IP de la Navigation Aérienne Marocaine (\acs{RINAM}).
+Il s'inscrit dans une démarche de modernisation de la supervision de ce réseau, encore réalisée en
+partie par des commandes saisies manuellement sur les équipements Cisco.
 
-L'objectif principal de ce travail est de développer une solution d'automatisation destinée aux équipements
-Cisco IOS XE, en exploitant l'environnement \textit{Guest Shell} et le langage \textit{Python}. Après une étude
-de l'architecture du réseau \ac{RINAM} ainsi que des mécanismes d'automatisation offerts par Cisco IOS XE,
-l'environnement Guest Shell a été installé et configuré sur les équipements concernés. Une connexion
-dédiée a ensuite été mise en place afin de permettre l'exécution des scripts d'automatisation.
+L'objectif de ce travail est de développer une solution de supervision automatisée exécutée
+directement sur les équipements Cisco IOS XE, grâce à l'environnement \textit{Guest Shell} et au
+langage \textit{Python}. Après l'étude de l'architecture du réseau RINAM et des mécanismes
+d'automatisation d'IOS XE, Guest Shell a été installé et configuré sur un routeur de maquette
+Cisco ISR 4451-X, puis relié au réseau local par un port physique dédié.
 
-La solution développée permet d'effectuer automatiquement des tests de connectivité vers plusieurs
-interfaces loopback, de collecter les résultats obtenus et de les transmettre à un poste distant en
-vue de leur consultation et de leur archivage. Les essais réalisés ont permis de valider le bon fonctionnement
-de la solution et de mettre en évidence les avantages de l'automatisation en matière de réduction des
-interventions manuelles, de fiabilité des opérations de supervision et de gain de temps pour les équipes
-d'exploitation.
+Le script développé teste la connectivité vers trois interfaces \textit{Loopback}, relève l'état
+de santé du routeur (CPU, mémoire, uptime, interfaces), en déduit un score et un état
+(\emph{Bon}, \emph{Avertissement} ou \emph{Critique}) et produit un rapport CSV horodaté. Son
+exécution est planifiée par une applet \acs{EEM}, et le poste de supervision récupère les rapports
+par SCP pour les convertir en PDF et les archiver. Les tests ont validé la détection des pannes de
+connectivité, le retour automatique à l'état normal et la robustesse de la chaîne de récupération.
+Comparée au relevé manuel, la solution produit les mêmes valeurs en une quinzaine de secondes au
+lieu de trois minutes, sans opérateur et avec un historique des rapports.
+\acused{IESCA}\acused{AIAC}\acused{CRCSNA}\acused{RINAM}%
 
-\noindent\textbf{Mots-clés :} Cisco IOS XE, Guest Shell, Python, Automatisation réseau,
-Supervision, RINAM, Cisco, Réseau IP, Tests de connectivité.
+\vspace{0.3cm}
+\noindent\textbf{Mots-clés :} Cisco IOS XE, Guest Shell, Python, automatisation réseau,
+supervision, RINAM, ISR 4451-X, interfaces Loopback, EEM, SCP.
 
 \vspace{0.5cm}

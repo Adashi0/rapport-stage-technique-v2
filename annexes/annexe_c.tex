@@ -1,0 +1,186 @@
+%=====================================================================
+% ANNEXE C — Captures d'écran
+% Les images sont lues dans le dossier captures/ du dépôt. Si un
+% fichier manque, un cadre rouge « Capture à insérer » le signale.
+% ch3_10 et ch3_23 sont utilisées dans leur version *_masque.png :
+% l'empreinte du mot de passe et le mot de passe en clair y sont masqués.
+%=====================================================================
+
+% \captureannexe{fichier avec extension}{légende}{label}{ce que montre la capture}
+\newcommand{\captureannexe}[4]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{captures/#1}{%
+      \includegraphics[width=0.85\textwidth,height=0.45\textheight,keepaspectratio]{captures/#1}}{%
+      \fbox{\parbox{0.85\textwidth}{\centering\vspace{1.5cm}%
+      \textbf{\textcolor{red}{Capture à insérer : \texttt{\detokenize{#1}}}}%
+      \vspace{1.5cm}}}}
+    \caption{#2}
+    \label{#3}
+  \end{figure}
+  \vspace{-0.3cm}
+  \begin{remarque}
+  #4
+  \end{remarque}
+  \vspace{0.3cm}}
+
+\chapter{Captures d'écran}
+\label{annexe:captures}
+
+Cette annexe regroupe les captures de vérification qui complètent celles du chapitre~3 du
+rapport. Elles sont classées par thème. Sous chaque capture, un encadré indique ce qu'elle
+montre et ce qu'elle prouve. Sauf mention contraire, les commandes sont saisies dans la
+console du routeur, au mode privilégié.
+
+%---------------------------------------------------------------------
+\section{Environnement et réseau}
+\label{annexe:cap_reseau}
+
+\captureannexe{ch3_03_stockage_bootflash.PNG}
+  {Espace de stockage de la bootflash (\texttt{dir bootflash: | include bytes}).}
+  {fig:annexe_ch3_03}
+  {La \texttt{bootflash} compte 7\,194\,652\,672~octets, dont 4\,101\,931\,008 libres (environ
+  4,1~Go). L'espace est suffisant pour Guest Shell et les rapports. La première tentative
+  échoue en mode utilisateur : la commande \texttt{dir} demande le mode privilégié.}
+
+\captureannexe{ch3_04_iox_service.PNG}
+  {État des services IOx (\texttt{show iox-service}).}
+  {fig:annexe_ch3_04}
+  {Les services CAF, IOxman et Libvirtd sont à l'état \emph{Running} : l'hébergement
+  d'applications est opérationnel. Le service HA n'est pas démarré, ce qui est normal sur un
+  routeur sans redondance. IOx dispose de 75~\% du CPU, 512~Mo de mémoire et 1\,000~Mo de
+  \texttt{bootflash}.}
+
+\captureannexe{ch3_09_ping_pc_routeur.PNG}
+  {Ping de l'adresse du port dédié 192.168.2.253.}
+  {fig:annexe_ch3_09}
+  {Les cinq requêtes ICMP vers 192.168.2.253 aboutissent (100~\%, RTT de 1~ms) : l'adresse
+  du port GigabitEthernet0/0/0 est configurée et l'interface est active.}
+
+\captureannexe{ch3_26_config_interfaces.PNG}
+  {Configuration des interfaces (extrait de \texttt{show running-config}).}
+  {fig:annexe_ch3_26}
+  {Les trois Loopback ont leur adresse en /32. \texttt{VirtualPortGroup0} (192.168.35.1/24)
+  est l'interface \emph{inside} du NAT et GigabitEthernet0/0/0 (192.168.2.253/24) l'interface
+  \emph{outside}. Les ports GigabitEthernet0/0/1 à 0/0/3, non câblés, sont désactivés.}
+
+\captureannexe{ch3_28_nat_etat_17_12.PNG}
+  {Configuration et statistiques du NAT, le 17/12/2026 (\texttt{show running-config | include
+  ip nat} et \texttt{show ip nat statistics}).}
+  {fig:annexe_ch3_28}
+  {Le NAT traduit les adresses de l'ACL \texttt{NAT\_GUESTSHELL} vers l'adresse de
+  GigabitEthernet0/0/0, avec surcharge. Les interfaces \emph{inside} (VirtualPortGroup0) et
+  \emph{outside} (GigabitEthernet0/0/0) sont reconnues. Le compteur affiche 5~traductions
+  réussies (\emph{hits}) ; aucune n'est active au moment de la capture.}
+
+\captureannexe{ch3_25_comparaison_memoire.PNG}
+  {Mémoire du routeur selon deux commandes (\texttt{show memory statistics} et
+  \texttt{show platform resources}).}
+  {fig:annexe_ch3_25}
+  {Le pool \emph{Processor} utilise 464\,747\,124 octets sur 1\,839\,186\,408 (environ 25~\%),
+  alors que la DRAM du système est occupée à 64~\% (2\,435~Mo sur 3\,804~Mo). Le script
+  mesure le pool \emph{Processor}, ce qui explique l'écart avec la DRAM. Toutes les
+  ressources sont à l'état \emph{Healthy} (H).}
+
+%---------------------------------------------------------------------
+\section{Guest Shell}
+\label{annexe:cap_guestshell}
+
+\captureannexe{ch3_06_guestshell_environnement.PNG}
+  {Système et version de Python dans Guest Shell.}
+  {fig:annexe_ch3_06}
+  {Guest Shell repose sur CentOS Linux 7.1.1503 et fournit Python~2.7.5. Cette contrainte
+  justifie l'écriture de \texttt{supervision.py} en Python~2.7.}
+
+\captureannexe{ch3_08_module_cli.PNG}
+  {Lecture de l'horloge du routeur par un script exécuté dans Guest Shell.}
+  {fig:annexe_ch3_08}
+  {Le script \texttt{show\_clock.py}, lancé dans Guest Shell, affiche l'heure du routeur : le
+  module \texttt{cli} exécute bien une commande IOS XE depuis le conteneur. L'astérisque
+  indique que l'horloge n'est pas synchronisée par NTP.}
+
+%---------------------------------------------------------------------
+\section{SSH et SCP}
+\label{annexe:cap_ssh}
+
+\captureannexe{ch3_10_config_ssh_scp_masque.png}
+  {Paramètres SSH, AAA et SCP du routeur (empreinte et mot de passe masqués).}
+  {fig:annexe_ch3_10}
+  {La configuration comporte le nom du routeur et son domaine, l'authentification AAA locale,
+  le compte \texttt{superviseur} de niveau~15, SSH version~2, le serveur SCP et le compte
+  utilisé par EEM.}
+
+\captureannexe{ch3_11_show_ip_ssh.PNG}
+  {État du serveur SSH (\texttt{show ip ssh}).}
+  {fig:annexe_ch3_11}
+  {Le serveur SSH est actif en version~2.0. Il ne propose que la clé \texttt{ssh-rsa} et les
+  échanges de clés \nolinkurl{diffie-hellman-group-exchange-sha1} et
+  \nolinkurl{diffie-hellman-group14-sha1}. Ces algorithmes ont été retirés de Paramiko~4 : le PC
+  doit donc utiliser une version inférieure à~4.}
+
+\captureannexe{ch3_12_paramiko_version.PNG}
+  {Bibliothèques Python installées sur le PC (PowerShell).}
+  {fig:annexe_ch3_12}
+  {Les modules \texttt{paramiko}, \texttt{scp} et \texttt{reportlab} se chargent sans erreur.
+  Paramiko est en version 3.5.1, conforme à la contrainte « inférieure à~4 ».}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{\textwidth}
+    \centering
+    \IfFileExists{captures/ch3_14_deploiement_script_1.PNG}{%
+      \includegraphics[width=0.85\textwidth]{captures/ch3_14_deploiement_script_1.PNG}}{%
+      \fbox{\textcolor{red}{Capture à insérer : ch3\_14\_deploiement\_script\_1}}}
+    \caption{Envoi du script depuis le PC (PowerShell).}
+  \end{subfigure}
+  \vspace{0.3cm}
+
+  \begin{subfigure}{\textwidth}
+    \centering
+    \IfFileExists{captures/ch3_14_deploiement_script_2.PNG}{%
+      \includegraphics[width=0.7\textwidth]{captures/ch3_14_deploiement_script_2.PNG}}{%
+      \fbox{\textcolor{red}{Capture à insérer : ch3\_14\_deploiement\_script\_2}}}
+    \caption{Présence du script sur la \texttt{bootflash} (routeur).}
+  \end{subfigure}
+  \caption{Dépôt de \texttt{supervision.py} sur le routeur par SCP.}
+  \label{fig:annexe_ch3_14}
+\end{figure}
+\vspace{-0.3cm}
+\begin{remarque}
+La commande \texttt{python recuperer\_csv.py} \texttt{--envoyer supervision.py} copie le script vers la
+\texttt{bootflash} (« Fichier copie vers bootflash:supervision.py »). Le routeur confirme sa
+présence : \texttt{supervision.py} (9\,012~octets, 18/12/2026 à 14:48) et le dossier
+\texttt{supervision} des rapports.
+\end{remarque}
+\vspace{0.3cm}
+
+%---------------------------------------------------------------------
+\section{Automatisation et sauvegarde}
+\label{annexe:cap_automatisation}
+
+\captureannexe{ch3_17_rotation_10_rapports.PNG}
+  {Rapports conservés sur la bootflash (\texttt{dir} du dossier des rapports).}
+  {fig:annexe_ch3_17}
+  {Après plus de dix minutes de fonctionnement, le dossier contient exactement 10~rapports,
+  un par minute, de \nolinkurl{rapport_20261218_145944.csv} à
+  \nolinkurl{rapport_20261218_150844.csv} : chaque nouveau rapport entraîne la suppression du
+  plus ancien.}
+
+\captureannexe{ch3_22_recuperation_arriere_plan.PNG}
+  {Récupération des rapports en arrière-plan sur le PC (PowerShell).}
+  {fig:annexe_ch3_22}
+  {Un processus \texttt{pythonw.exe} exécute \texttt{recuperer\_csv.py --surveiller} : la
+  récupération et la conversion tournent en arrière-plan, sans fenêtre ouverte.}
+
+\captureannexe{ch3_27_pc_dossier_pdf.PNG}
+  {Dossier des rapports PDF sur le PC.}
+  {fig:annexe_ch3_27}
+  {Le dossier \texttt{rapports\textbackslash pdf} contient 10~rapports PDF, de 4 à 8~Ko
+  chacun : comme le routeur, le PC ne conserve que les 10~derniers rapports.}
+
+\captureannexe{ch3_23_sauvegarde_config_masque.png}
+  {Configuration enregistrée (\texttt{show startup-config}, empreinte et mot de passe masqués).}
+  {fig:annexe_ch3_23}
+  {Après \texttt{write memory}, la configuration de démarrage contient l'AAA, les comptes
+  locaux, le serveur SCP et l'applet EEM \texttt{SUPERVISION\_GS} : la solution est conservée
+  après un redémarrage du routeur.}

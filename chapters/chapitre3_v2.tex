@@ -22,8 +22,7 @@
 
 Ce chapitre présente l'environnement de réalisation, l'installation de Guest Shell, sa
 connexion par un port physique dédié, puis le script de supervision et la transmission de ses
-résultats vers le poste distant. Il correspond aux tâches 3 à 6 du cahier des charges. Les
-captures de vérification complémentaires sont regroupées dans l'annexe~C.
+résultats vers le poste distant. Il correspond aux tâches 3 à 6 du cahier des charges.
 
 %---------------------------------------------------------------------
 \section{Environnement de réalisation}
@@ -137,9 +136,7 @@ complet \texttt{/sbin/ip}.
 
 La connectivité interne est contrôlée depuis Guest Shell : la passerelle 192.168.35.1 et les
 trois Loopback répondent sans perte de paquets, avec un RTT inférieur à 0,3~ms
-(figure~\ref{fig:ch3_07}). L'annexe~C présente aussi la version de CentOS et de Python, ainsi
-que l'appel du module \texttt{cli}, qui permet d'exécuter les commandes IOS XE depuis le
-conteneur.
+(figure~\ref{fig:ch3_07}).
 
 \capture{ch3_07_ping_guestshell_loopbacks}{Pings depuis Guest Shell vers la passerelle et les trois Loopback.}{fig:ch3_07}
 
@@ -468,8 +465,7 @@ def telecharger(nom, destination):
 Le script vérifie au démarrage la version de Paramiko et s'arrête avec un message explicite
 si elle est supérieure ou égale à~4. Il est lancé en arrière-plan par \texttt{pythonw}, et un
 raccourci dans le dossier Démarrage du compte le relance à chaque ouverture de session. Le PC
-ne conserve, comme le routeur, que les 10 derniers rapports. L'annexe~C présente le dépôt du
-script sur le routeur par SCP et la vérification de son exécution en arrière-plan.
+ne conserve, comme le routeur, que les 10 derniers rapports.
 
 \subsection{Conversion en PDF}
 
