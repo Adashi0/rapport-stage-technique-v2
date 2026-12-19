@@ -1,0 +1,266 @@
+%=====================================================================
+% CHAPITRE 4 — Validation et évaluation
+% État d'avancement : 19/12/2026 (une série de mesures par méthode)
+%=====================================================================
+\providecommand{\capture}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{captures/#1.png}{%
+      \includegraphics[width=\textwidth]{captures/#1.png}}{%
+      \fbox{\parbox{0.9\textwidth}{\centering\vspace{1.5cm}%
+      \textbf{\textcolor{red}{Capture à insérer : \texttt{\detokenize{#1}}}}%
+      \vspace{1.5cm}}}}
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+
+\chapter{Validation et évaluation}
+\label{chap:validation}
+
+Ce chapitre vérifie que la solution réalisée au chapitre~\ref{chap:realisation} se comporte
+comme prévu, y compris en cas de panne. Il compare ensuite la supervision automatique à la
+méthode manuelle, puis présente les limites de la solution et ses améliorations possibles.
+
+%---------------------------------------------------------------------
+\section{Scénarios de test et résultats}
+\label{sec:scenarios}
+
+\subsection{Démarche}
+
+Chaque scénario consiste à provoquer une situation sur la maquette, à lancer le script (à la
+main ou par l'applet EEM), puis à observer le rapport CSV et le PDF produits. Les pannes sont
+simulées par la commande \texttt{shutdown} sur une interface Loopback, ce qui rend la cible
+injoignable sans toucher au reste du routeur. Le port GigabitEthernet0/0/0 n'est jamais coupé,
+car il assure l'accès au routeur. Le tableau~\ref{tab:scenarios} récapitule les scénarios.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{c X X X}
+\toprule
+\textbf{N°} & \textbf{Scénario} & \textbf{Résultat attendu} & \textbf{Résultat obtenu} \\
+\midrule
+1 & Fonctionnement normal & Score 100, état \emph{Bon} & Conforme (figure~\ref{fig:ch4_02}) \\
+2 & Une cible en panne (Loopback2 en \texttt{shutdown}) & Ping en échec, score 75, \emph{Avertissement} & Conforme (figures~\ref{fig:ch4_03} à~\ref{fig:ch4_05}) \\
+3 & Deux cibles en panne (Loopback1 et 2) & Score 50, \emph{Avertissement} & Conforme (figure~\ref{fig:ch4_09}) \\
+4 & Rétablissement (\texttt{no shutdown}) & Retour au score 100 & Conforme (figure~\ref{fig:ch4_06}) \\
+5 & Mot de passe erroné & Échec signalé, sans plantage & Conforme (figure~\ref{fig:ch4_08}) \\
+6 & Routeur injoignable & Échec signalé, sans plantage & Conforme (figure~\ref{fig:ch4_10}) \\
+7 & Dégradation du réseau (\texttt{tc netem}) & Délai ajouté sur Guest Shell & Impossible (figure~\ref{fig:ch4_07}) \\
+\bottomrule
+\end{tabularx}
+\caption{Scénarios de test.}
+\label{tab:scenarios}
+\end{table}
+
+Une remarque sur les heures : l'horloge du routeur n'est pas synchronisée par NTP et retarde
+d'environ deux heures sur celle du PC. Les heures des rapports (routeur) et celles de la
+génération des PDF (PC) diffèrent donc d'autant, et les durées de ce chapitre sont mesurées
+sur une seule horloge ou au chronomètre.
+
+\subsection{Scénario 1 : fonctionnement normal}
+
+Quand les trois cibles répondent, le rapport indique un score de 100 et l'état \emph{Bon}. Le
+PDF correspondant (figure~\ref{fig:ch4_02}) affiche le bandeau vert, un CPU à 1~\%, une mémoire
+à 25,3~\%, trois pings sans perte avec un RTT d'environ 0,2~ms et les dix interfaces actives
+(une seule, GigabitEthernet0, est à l'état \emph{down} : elle n'est pas câblée).
+
+\capture{ch4_02_normal_pdf}{Rapport PDF en fonctionnement normal : score 100, état Bon.}{fig:ch4_02}
+
+\subsection{Scénario 2 : une cible en panne}
+
+La commande \texttt{shutdown} est appliquée sur Loopback2, puis le script est lancé
+(figure~\ref{fig:ch4_03}). Le ping vers 2.2.2.2 échoue avec 100~\% de perte, et le score tombe
+à 75 : la pénalité de 25 points prévue pour une cible injoignable (tableau~\ref{tab:seuils})
+est bien appliquée, et l'état passe à \emph{Avertissement}.
+
+\capture{ch4_03_panne_loopback2_execution}{Panne simulée de Loopback2 : perte de 100 \% et score 75.}{fig:ch4_03}
+
+Le rapport CSV (figure~\ref{fig:ch4_04}) enregistre la panne : la ligne de Loopback2 porte la
+valeur \texttt{Echec}, un RTT remplacé par un tiret et une perte de 100. Loopback2 n'apparaît
+plus dans la liste des interfaces, car une interface désactivée par \texttt{shutdown} est
+ignorée.
+
+\capture{ch4_04_panne_csv}{Contenu du rapport CSV pendant la panne de Loopback2.}{fig:ch4_04}
+
+Le PDF reflète l'état dégradé (figure~\ref{fig:ch4_05}) : le bandeau devient orange, avec
+« 75 / 100 » et « Avertissement », et la cible en échec est écrite en rouge. Les rapports
+des figures~\ref{fig:ch4_03} à~\ref{fig:ch4_05} sont des rapports successifs d'une même panne,
+car l'applet EEM continue de produire un rapport chaque minute pendant les manipulations.
+
+\capture{ch4_05_panne_pdf_orange}{Rapport PDF pendant la panne : bandeau orange, état Avertissement.}{fig:ch4_05}
+
+\subsection{Scénario 3 : deux cibles en panne}
+
+Avec Loopback1 et Loopback2 désactivées (figure~\ref{fig:ch4_09}), les deux pings sont perdus
+à 100~\%, et le score est de 50. C'est la limite basse de l'état \emph{Avertissement} : une
+troisième cible en panne fait passer le score à 25 et l'état à \emph{Critique}. Ce dernier cas
+n'a pas été reproduit.
+
+\capture{ch4_09_deux_pannes_execution}{Deux cibles en panne : score 50, état Avertissement.}{fig:ch4_09}
+
+\subsection{Scénario 4 : rétablissement}
+
+Après \texttt{no shutdown} sur Loopback2, les trois cibles sont de nouveau \emph{up/up}, et
+le script rend un score de 100 avec dix interfaces actives (figure~\ref{fig:ch4_06}). La
+supervision revient donc d'elle-même à l'état \emph{Bon}, sans intervention sur le script.
+La rotation des rapports est également visible : chaque exécution signale la suppression du
+rapport le plus ancien, ce qui limite à dix le nombre de fichiers conservés.
+
+\capture{ch4_06_retablissement}{Rétablissement de Loopback2 : retour au score 100.}{fig:ch4_06}
+
+\subsection{Scénarios 5 et 6 : pannes de la chaîne de récupération}
+
+Deux incidents ont été provoqués côté PC, sur des copies du script, pour que l'original et le
+vrai mot de passe ne soient jamais modifiés.
+
+\begin{itemize}
+  \item \textbf{Mot de passe erroné} (figure~\ref{fig:ch4_08}) : le script affiche
+        \texttt{Authentication failed} et rend la main, sans afficher de trace d'erreur.
+  \item \textbf{Routeur injoignable} (figure~\ref{fig:ch4_10}) : l'adresse du routeur est
+        remplacée par une adresse du réseau local qu'aucun équipement n'utilise. Après le délai
+        de connexion, le script affiche \texttt{timed out}, puis se termine normalement.
+\end{itemize}
+
+Dans les deux cas, l'échec est journalisé et l'exécution continue. En mode de surveillance,
+le script réessaie donc au passage suivant, et un incident passager de connexion n'interrompt
+pas la récupération. Le message commence dans les deux cas par « Routeur injoignable », même
+lorsque la cause est une authentification refusée : seule la fin du message indique la cause
+réelle.
+
+\capture{ch4_08_echec_authentification}{Échec d'authentification : le script signale l'erreur sans s'arrêter.}{fig:ch4_08}
+
+\capture{ch4_10_routeur_injoignable}{Routeur injoignable : le script signale le délai dépassé et se termine normalement.}{fig:ch4_10}
+
+\subsection{Scénario 7 : dégradation du réseau et charge CPU}
+
+La simulation d'un réseau dégradé (délai ou pertes sur Guest Shell) avec \texttt{tc netem} n'a
+pas pu être réalisée : la commande est refusée par le message \texttt{Operation not permitted}
+(figure~\ref{fig:ch4_07}). Le conteneur Guest Shell ne dispose pas du privilège réseau
+nécessaire pour modifier la file d'attente de son interface. De même, une charge CPU élevée
+n'a pas été provoquée, pour ne pas risquer de perturber un routeur d'entreprise. Les seuils du
+CPU (80~\%) et de la mémoire (85~\%) n'ont donc pas été franchis en conditions réelles : seule
+la détection des pannes de connectivité est validée par ces tests.
+
+\capture{ch4_07_tc_netem_refuse}{Refus de \texttt{tc netem} dans Guest Shell : \texttt{Operation not permitted}.}{fig:ch4_07}
+
+%---------------------------------------------------------------------
+\section{Comparaison avec la méthode manuelle}
+\label{sec:comparaison}
+
+\subsection{Protocole de mesure}
+
+La méthode manuelle consiste à taper sur la console les commandes de relevé : trois pings,
+CPU, mémoire, uptime et état des interfaces. Les commandes sont saisies une par une, et la
+mémoire est lue avec la même commande que le script (\texttt{show memory statistics}), pour que
+les valeurs soient comparables. La méthode automatique est l'exécution du script, encadrée par
+deux \texttt{show clock}. Pour chaque méthode, une seule série a été mesurée, ce qui donne des
+ordres de grandeur et non des moyennes.
+
+\subsection{Résultats}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Critère} & \textbf{Méthode manuelle} & \textbf{Méthode automatique} \\
+\midrule
+Durée d'un relevé & 3 min (relevé seul, sans le calcul du score) & 16 s (borne haute, voir ci-dessous) \\
+Erreurs de saisie & 2 commandes refusées (\texttt{show version | include uptime}) & Aucune \\
+Précision du RTT & 1 ms (résolution du \texttt{ping} IOS) & 0,2 ms (\texttt{ping} Linux) \\
+Valeurs relevées & CPU 1 \%, mémoire 25,3 \%, 10 interfaces & CPU 1 \%, mémoire 25,3 \%, 10 interfaces \\
+Calcul du score et de l'état & À faire à la main & Automatique \\
+Fréquence & À la demande & Toutes les 60 s (réglage de test) \\
+Traçabilité & Aucune sans copie manuelle & CSV et PDF, 10 derniers rapports \\
+Présence de l'opérateur & Obligatoire & Inutile \\
+\bottomrule
+\end{tabularx}
+\caption{Comparaison des méthodes manuelle et automatique.}
+\label{tab:comparaison}
+\end{table}
+
+Les deux méthodes donnent les mêmes valeurs (CPU, mémoire, interfaces), ce qui valide la
+collecte automatique. La figure~\ref{fig:ch4_11} montre le relevé manuel et la
+figure~\ref{fig:ch4_12} l'exécution du script.
+
+\capture{ch4_11_mesure_manuelle_serie1}{Relevé manuel : pings, CPU, mémoire, uptime et interfaces.}{fig:ch4_11}
+
+\capture{ch4_12_mesure_auto_serie1}{Exécution automatique du script, encadrée par deux \texttt{show clock}.}{fig:ch4_12}
+
+\subsection{Analyse}
+
+\textbf{Temps.} Le relevé manuel dure environ onze fois plus longtemps que l'exécution du
+script. Cet écart est sous-estimé : les 3~minutes n'incluent pas le calcul du score, et le
+temps automatique est une borne haute, car les 16~s comprennent la saisie de la commande
+d'exécution. D'après les horodatages du script, son exécution seule dure environ 13~s, dont
+la plus grande partie est consacrée aux cinq pings de chaque cible.
+
+\textbf{Fiabilité.} Les deux erreurs de saisie ont été rejetées par IOS, donc aucune donnée
+fausse n'est entrée dans le relevé, mais elles ont coûté du temps. Le risque réel de la
+méthode manuelle est l'erreur silencieuse : lors d'un essai précédent, le collage d'un bloc de
+commandes avait fait perdre un ping, sans message d'erreur. Le script exécute toujours la même
+séquence et applique toujours les mêmes seuils.
+
+\textbf{Détection d'une panne.} Lors du test, la panne de Loopback2 est apparue dans un rapport
+PDF au bout de 25~s, mesurées au chronomètre. Ce délai dépend du moment où survient la panne :
+au pire, il atteint un cycle de l'applet (60~s) plus un cycle de récupération du PC (30~s),
+soit environ 90~s. En relevé manuel, la détection dépend du moment où quelqu'un lance la
+vérification, sans fréquence garantie.
+
+Les limites de cette comparaison sont les suivantes : une seule série par méthode, un
+opérateur unique et un routeur au repos. Elle montre cependant que l'automatisation supprime
+la présence de l'opérateur, rend les mesures régulières et laisse un historique exploitable.
+
+%---------------------------------------------------------------------
+\section{Limites et améliorations possibles}
+\label{sec:limites}
+
+\subsection{Limites}
+
+\begin{itemize}
+  \item \textbf{Sécurité.} Le mot de passe du compte du routeur est écrit en clair dans le
+        script du PC, le compte est de niveau~15 (exigé par SCP), et l'accès SSH aux lignes VTY
+        n'est pas filtré par adresse source.
+  \item \textbf{Plateforme.} IOS XE 16.6.6 impose Python~2.7 dans Guest Shell et ne fournit ni
+        serveur SFTP, ni Paramiko récent côté PC.
+  \item \textbf{Périmètre supervisé.} Le script surveille un seul routeur et trois cibles
+        Loopback, avec un score global pour l'ensemble.
+  \item \textbf{Tests incomplets.} La dégradation du réseau (\texttt{tc netem}) et la charge CPU
+        n'ont pas pu être reproduites : les seuils du CPU et de la mémoire ne sont pas validés en
+        conditions réelles, et l'état \emph{Critique} n'a pas été atteint.
+  \item \textbf{Indicateur de mémoire.} Le script mesure le pool \emph{Processor} d'IOS (25,3~\%),
+        qui est plus étroit que la DRAM totale du routeur : \texttt{show platform resources}
+        donnait 61~\% lors d'un relevé précédent.
+  \item \textbf{Horloge.} Le routeur n'est pas synchronisé par NTP, ce qui décale ses horodatages
+        par rapport à ceux du PC.
+  \item \textbf{Messages d'erreur.} Le message « Routeur injoignable » est employé pour toutes les
+        erreurs de connexion, y compris l'authentification.
+  \item \textbf{Mesures.} La comparaison repose sur une seule série par méthode.
+\end{itemize}
+
+\subsection{Améliorations possibles}
+
+\begin{itemize}
+  \item remplacer le mot de passe par une authentification par clé SSH, et filtrer l'accès aux
+        lignes VTY par une liste de contrôle d'accès ;
+  \item synchroniser le routeur par NTP ;
+  \item passer l'applet à un intervalle de 300~s en exploitation ;
+  \item ajouter des alertes (courrier électronique ou messagerie) lorsque l'état devient
+        \emph{Critique} ;
+  \item collecter par SNMP ou par NETCONF/RESTCONF, et superviser plusieurs équipements avec un
+        score par équipement ;
+  \item mesurer aussi la DRAM totale pour que l'indicateur de mémoire reflète la charge globale ;
+  \item après une mise à jour d'IOS XE hors du périmètre de ce stage, utiliser Python~3 dans
+        Guest Shell et un envoi par SFTP initié par le routeur ;
+  \item simuler une dégradation du réseau avec un équipement de test distinct du routeur.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\section{Conclusion}
+
+Les tests montrent que la solution détecte les pannes de connectivité, ramène le score à
+100 après leur rétablissement et supporte les incidents de la chaîne de récupération sans
+s'arrêter. Comparée au relevé manuel, elle fournit les mêmes valeurs en une quinzaine de
+secondes au lieu de quelques minutes, avec un historique et sans opérateur. Ses limites
+principales sont la sécurité des identifiants, l'absence de test en charge réelle et le
+périmètre réduit à un seul routeur. Elles sont abordées dans les perspectives de la
+conclusion générale.
