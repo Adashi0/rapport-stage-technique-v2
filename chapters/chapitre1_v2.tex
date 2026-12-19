@@ -103,6 +103,13 @@ chapeaute l'ensemble des départements, des pôles et des directions.
 
 \subsection{Le Pôle Navigation Aérienne et le CRCSNA de Casablanca}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/pna_facade.jpeg}
+    \caption{Pôle Navigation Aérienne.}
+    \label{fig:pna_facade}
+\end{figure}
+
 Le Pôle Navigation Aérienne (PNA), encadré en rouge sur la figure~\ref{fig:organigramme}, est
 le département d'accueil du stage. Il fournit les services de la navigation aérienne par le
 biais des systèmes de communication, de navigation et de surveillance, ainsi que des services
@@ -113,7 +120,7 @@ la régularité des vols. Son organisation simplifiée est présentée dans la f
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
+\resizebox{0.8\textwidth}{!}{%
 \begin{tikzpicture}[
     every node/.style={font=\footnotesize},
     box/.style={
@@ -179,7 +186,7 @@ la régularité des vols. Son organisation simplifiée est présentée dans la f
 
 \end{tikzpicture}%
 }
-\caption{Organigramme de la Direction Technique du Pôle Navigation Aérienne.}
+\caption{Organigramme simplifié de la Direction Technique du Pôle Navigation Aérienne.}
 \label{fig:organigramme_pole_navigation}
 \end{figure}
 
@@ -187,7 +194,19 @@ Le \ac{CRCSNA} de Casablanca, rattaché à l'ONDA, est l'un des deux centres de 
 reliés par le réseau \ac{RINAM}, avec celui d'Agadir. C'est au sein de ce centre que le stage
 a été réalisé ; son architecture réseau est détaillée à la section~\ref{sec:rinam_crcsna}.
 
-% TODO : compléter, si besoin, les missions et l'organisation propres au CRCSNA de Casablanca.
+\subsection{Unité RINAM}
+
+Notre stage s’est déroulé au sein de l'unité RINAM, une infrastructure dédiée au transport des flux IP 
+et TDM (Time-Division Multiplexing) associés aux différents services de la navigation aérienne. 
+Ces flux concernent notamment les données radar, les informations de vol, les communications vocales 
+ainsi que les échanges avec les sites partenaires, tant au niveau national qu’international.
+
+Dans son architecture initiale, le réseau était structuré autour de deux composantes principales : 
+un réseau fédérateur et un réseau d’accès. À la suite de son extension, une nouvelle topologie a été 
+mise en place afin de centraliser les différentes applications et les services IP au sein d’une 
+infrastructure de transport WAN unifiée. Cette évolution vise à renforcer l’intégration des services, 
+à faciliter les échanges entre les différents sites et à optimiser le partage des données 
+opérationnelles.
 
 %--------------------------------------------------------------------------------------------------------
 \section{Architecture existante du réseau RINAM}
