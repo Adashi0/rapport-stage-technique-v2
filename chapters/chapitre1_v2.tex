@@ -239,7 +239,8 @@ d'équipements Cisco (figure~\ref{fig:architecture_crcsna_casa}) :
 
 Cette organisation facilite l'administration et améliore la résilience grâce à la redondance
 des équipements critiques. Les équipements Cisco IOS XE de cette architecture constituent le
-périmètre d'étude du stage.
+périmètre d'étude du stage ; un routeur ISR 4451-X de maquette sert de
+support aux développements.
 
 \begin{figure}[H]
     \centering
@@ -253,47 +254,98 @@ périmètre d'étude du stage.
 Les principaux équipements du réseau RINAM sont présentés dans le
 tableau~\ref{tab:equipements_cisco_rinam}.
 
+% \begin{table}[H]
+%   \centering
+%   \rowcolors{2}{lightgray}{white}
+%   \begin{tabularx}{\textwidth}{lX}
+%     \toprule
+%     \rowcolor{primary!40}
+%     \textbf{Équipement} & \textbf{Description} \\
+%     \midrule
+%     Routeur ASR 1006 &
+%     Routeur de cœur de réseau (\textit{Aggregation Services Router}) destiné aux environnements
+%     opérateurs : routage \ac{IP} haut débit, haute disponibilité et interconnexion des
+%     principaux sites. \\
+
+%     Routeur ISR 3945 &
+%     Routeur de services intégrés (\textit{Integrated Services Router}) assurant le routage, la
+%     sécurité et la connectivité \ac{WAN} des sites opérationnels. \\
+
+%     Routeur ISR 4451-X &
+%     Routeur de nouvelle génération intégrant les services réseau, la sécurité et les
+%     fonctionnalités d'automatisation sous Cisco \ac{IOS XE}. C'est le modèle utilisé pour la
+%     maquette du stage. \\
+
+%     Switch Cisco Catalyst 3850 &
+%     Commutateur multicouche (couches 2 et 3) utilisé pour l'agrégation et la distribution du
+%     trafic, le routage inter-\ac{VLAN} et l'alimentation PoE. \\
+
+%     Passerelles TOPEX &
+%     Passerelles de télécommunication reliant les réseaux \ac{IP} aux réseaux de téléphonie ou de
+%     radiocommunication de la navigation aérienne. \\
+
+%     Pare-feu ASA 5545 &
+%     Pare-feu Cisco assurant le filtrage des flux, le contrôle d'accès, les \textit{VPN} et la
+%     sécurité périmétrique. \\
+
+%     Pare-feu FORCEPOINT 3401 &
+%     Pare-feu de nouvelle génération assurant l'inspection approfondie des paquets, le contrôle
+%     applicatif et la protection contre les menaces avancées. \\
+%     \bottomrule
+%   \end{tabularx}
+%   \caption{Principaux équipements déployés au sein du réseau RINAM.}
+%   \label{tab:equipements_cisco_rinam}
+% \end{table}
+
+
 \begin{table}[H]
   \centering
-  \rowcolors{2}{lightgray}{white}
-  \begin{tabularx}{\textwidth}{lX}
-    \toprule
-    \rowcolor{primary!40}
-    \textbf{Équipement} & \textbf{Description} \\
-    \midrule
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{|l|X|}
+    \hline
+    \rowcolor{primary}
+    \textcolor{white}{\textbf{Équipement}} &
+    \textcolor{white}{\textbf{Description}} \\
+    \hline
+    \rowcolor{lightgray}
     Routeur ASR 1006 &
     Routeur de cœur de réseau (\textit{Aggregation Services Router}) destiné aux environnements
     opérateurs : routage \ac{IP} haut débit, haute disponibilité et interconnexion des
     principaux sites. \\
-
+    \hline
     Routeur ISR 3945 &
     Routeur de services intégrés (\textit{Integrated Services Router}) assurant le routage, la
     sécurité et la connectivité \ac{WAN} des sites opérationnels. \\
-
-    Routeur ISR 4451 &
+    \hline
+    \rowcolor{lightgray}
+    Routeur ISR 4451-X &
     Routeur de nouvelle génération intégrant les services réseau, la sécurité et les
-    fonctionnalités d'automatisation sous Cisco \ac{IOS XE}. \\
-
+    fonctionnalités d'automatisation sous Cisco \ac{IOS XE}. C'est le modèle utilisé pour la
+    maquette du stage. \\
+    \hline
     Switch Cisco Catalyst 3850 &
     Commutateur multicouche (couches 2 et 3) utilisé pour l'agrégation et la distribution du
     trafic, le routage inter-\ac{VLAN} et l'alimentation PoE. \\
-
+    \hline
+    \rowcolor{lightgray}
     Passerelles TOPEX &
     Passerelles de télécommunication reliant les réseaux \ac{IP} aux réseaux de téléphonie ou de
     radiocommunication de la navigation aérienne. \\
-
+    \hline
     Pare-feu ASA 5545 &
     Pare-feu Cisco assurant le filtrage des flux, le contrôle d'accès, les \textit{VPN} et la
     sécurité périmétrique. \\
-
+    \hline
+    \rowcolor{lightgray}
     Pare-feu FORCEPOINT 3401 &
     Pare-feu de nouvelle génération assurant l'inspection approfondie des paquets, le contrôle
     applicatif et la protection contre les menaces avancées. \\
-    \bottomrule
+    \hline
   \end{tabularx}
   \caption{Principaux équipements déployés au sein du réseau RINAM.}
   \label{tab:equipements_cisco_rinam}
 \end{table}
+
 
 \subsection{Supervision actuelle et limites}
 
@@ -323,13 +375,10 @@ l'environnement \textit{Guest Shell}, la possibilité d'exécuter des scripts Py
 sur l'équipement, ce qui ouvre la voie à l'automatisation des tâches récurrentes. La
 problématique du projet est donc la suivante :
 
-\begin{quote}
-\itshape
 Comment exploiter les capacités d'automatisation offertes par Cisco IOS XE et l'environnement
 Guest Shell afin de développer une solution permettant d'automatiser les tests de connectivité,
 de collecter les résultats et de les transmettre automatiquement vers un poste distant, tout en
 améliorant la fiabilité et l'efficacité des opérations d'exploitation du réseau RINAM ?
-\end{quote}
 
 \subsection{Cahier des charges}
 
@@ -348,6 +397,14 @@ et la supervision du réseau. Les travaux demandés sont les suivants :
   et leur archivage.
 \end{enumerate}
 
+Le projet est complété par des exigences fonctionnelles issues de la description de
+sujet : le script doit relever, en plus de la connectivité (ping, temps
+de réponse, perte de paquets), l'état de santé du routeur (CPU, mémoire, uptime et interfaces),
+en déduire un score et un état (\emph{Bon}, \emph{Avertissement} ou \emph{Critique}), puis
+produire un rapport horodaté au format CSV, converti en PDF sur le poste distant. Le mode de
+transmission retenu, la récupération des rapports par le poste de supervision en SCP, est
+justifié au chapitre~\ref{chap:realisation}.
+
 La solution doit en outre répondre aux exigences suivantes :
 
 \begin{itemize}
@@ -355,7 +412,6 @@ La solution doit en outre répondre aux exigences suivantes :
   \item garantir la fiabilité des résultats obtenus ;
   \item faciliter la consultation et l'archivage des informations collectées ;
   \item être simple à déployer et à utiliser sur les équipements Cisco IOS XE ;
-  \item être évolutive pour accueillir de nouvelles fonctionnalités d'automatisation.
 \end{itemize}
 
 Le planning prévisionnel des tâches figure en annexe.

@@ -1,6 +1,21 @@
 %========================================================================================================
 % CHAPITRE 2 — Étude technologique et solution proposée
+% État d'avancement : 19/12/2026
 %========================================================================================================
+% Les éléments en rouge sont à confirmer ou à compléter.
+\providecommand{\aconfirmer}[1]{\textcolor{red}{[#1]}}
+\providecommand{\capture}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{captures/#1.png}{%
+      \includegraphics[width=\textwidth]{captures/#1.png}}{%
+      \fbox{\parbox{0.9\textwidth}{\centering\vspace{1.5cm}%
+      \textbf{\textcolor{red}{Capture à insérer : \texttt{\detokenize{#1}}}}%
+      \vspace{1.5cm}}}}
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+
 \chapter[Étude technologique et solution proposée]{Étude technologique et solution proposée}
 \label{chap:technologies}
 
@@ -23,7 +38,10 @@ du système et l'intégration de nouvelles fonctions.
 
 IOS XE offre également des interfaces programmables et permet d'héberger des applications
 directement sur l'équipement. C'est cette seconde capacité qui est exploitée ici : elle autorise
-l'exécution de scripts Python sur le routeur, via l'environnement \textit{Guest Shell}.
+l'exécution de scripts Python sur le routeur, via l'environnement \textit{Guest Shell}. IOS XE
+fournit en outre le service \textit{Embedded Event Manager} (EEM), qui déclenche des actions sur
+le routeur à intervalle régulier ou en réaction à un événement. Il sert ici à lancer le script
+périodiquement.
 
 %--------------------------------------------------------------------------------------------------------
 \section{IOx et Guest Shell}
@@ -41,51 +59,103 @@ d'IOS XE ; il fournit un espace où exécuter des outils Linux et des scripts Py
     \label{fig:guest_shell_architecture}
 \end{figure}
 
-Une fois IOx activé, deux commandes suffisent :
+Une fois IOx activé, trois commandes principales sont utilisées :
 
 \begin{itemize}
-    \item \texttt{guestshell enable} : active l'environnement ;
-    \item \texttt{guestshell run bash} : ouvre un shell Linux dans le Guest Shell (ou
-    \texttt{guestshell run python3} pour lancer Python directement).
+    \item \texttt{guestshell enable} : active l'environnement ; sur IOS XE 16.6, la même commande
+    indique l'interface virtuelle et l'adresse du conteneur (section~\ref{sec:config_gs}) ;
+    \item \texttt{guestshell run bash} : ouvre un shell Linux dans le Guest Shell ;
+    \item \texttt{guestshell run python} : lance un script Python, y compris depuis la console du
+    routeur ou depuis une applet EEM.
 \end{itemize}
 
-Depuis le Guest Shell, le module Python \texttt{cli} fourni par Cisco permet d'exécuter des
-commandes IOS XE sur l'équipement hôte.
+Sur la version IOS XE 16.6.6 utilisée, Guest Shell repose sur CentOS~7 et ne fournit que
+Python~2.7. Le script de supervision est donc écrit en Python~2.7, avec une syntaxe compatible
+avec Python~3. Depuis le Guest Shell, le module Python \texttt{cli} fourni par Cisco permet
+d'exécuter des commandes IOS XE sur l'équipement hôte.
 
-Pour atteindre le réseau, le Guest Shell dispose d'une interface virtuelle propre. Selon la
-plateforme et la version d'IOS XE, elle est reliée soit à un \textit{VirtualPortGroup} avec
-traduction d'adresses (NAT), soit à l'interface de gestion de l'équipement, c'est-à-dire un port
-physique dédié. La configuration retenue est décrite au chapitre~\ref{chap:realisation}. Les
-caractéristiques exactes (version de Python, ressources, mode de connexion) dépendent de la
-plateforme et devront être vérifiées sur l'équipement utilisé.
+Pour atteindre le réseau, le Guest Shell dispose d'une interface virtuelle propre, rattachée à
+une interface \textit{VirtualPortGroup} du routeur. Le routeur traduit l'adresse du conteneur
+(NAT) vers un port physique dédié, ce qui donne à Guest Shell un accès au réseau local. La
+configuration retenue est décrite au chapitre~\ref{chap:realisation}.
 
 %--------------------------------------------------------------------------------------------------------
 \section{Python et bibliothèques utilisées}
 
 Python est adapté à ce projet car sa syntaxe simple et ses bibliothèques permettent de regrouper,
-dans un même programme, l'exécution de commandes, l'analyse de leurs résultats, la génération d'un
-rapport et son transfert. Le tableau~\ref{tab:bibliotheques} présente les modules utilisés.
+dans un même programme, l'exécution de commandes, l'analyse de leurs résultats et la génération
+d'un rapport. La solution comporte deux programmes : le script de supervision, exécuté dans
+Guest Shell sous Python~2.7, et les scripts de récupération et de conversion, exécutés sur le
+poste de supervision sous Python~3. Le tableau~\ref{tab:bibliotheques} présente les modules
+utilisés.
+
+% \begin{table}[H]
+%     \centering
+%     \renewcommand{\arraystretch}{1.3}
+%     \begin{tabularx}{\textwidth}{l l X}
+%         \toprule
+%         \textbf{Module} & \textbf{Exécuté sur} & \textbf{Rôle dans le projet} \\
+%         \midrule
+%         \texttt{subprocess} & Guest Shell & Lancement de la commande \texttt{ping} et analyse du
+%         RTT et de la perte de paquets (bibliothèque standard). \\
+%         \texttt{cli} & Guest Shell & Module Cisco exécutant des commandes IOS XE sur l'hôte :
+%         CPU, mémoire, uptime et interfaces. \\
+%         \texttt{re}, \texttt{csv}, \texttt{os} & Guest Shell & Analyse des sorties de
+%         commandes, écriture du rapport CSV et rotation des fichiers (bibliothèque standard). \\
+%         Paramiko & Poste de supervision & Connexion \ac{SSH} au routeur. \\
+%         \texttt{scp} & Poste de supervision & Téléchargement des rapports par \ac{SCP}, au-dessus de
+%         Paramiko. \\
+%         reportlab & Poste de supervision & Génération des rapports PDF. \\
+%         \bottomrule
+%     \end{tabularx}
+%     \caption{Modules Python utilisés par la solution.}
+%     \label{tab:bibliotheques}
+% \end{table}
+
 
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{l X X}
-        \toprule
-        \textbf{Module} & \textbf{Rôle} & \textbf{Utilisation dans le projet} \\
-        \midrule
-        \texttt{subprocess} & Exécution de commandes système et récupération de leur sortie
-        (bibliothèque standard). & Lancement de la commande \texttt{ping} et analyse du RTT et de
-        la perte de paquets. \\
-        \texttt{cli} & Module Cisco du Guest Shell, exécutant des commandes IOS XE sur l'hôte. &
-        Collecte des informations de l'équipement local. \\
-        Paramiko & Bibliothèque \ac{SSH} et \ac{SFTP}. & Collecte sur les équipements distants et
-        envoi du rapport. \\
-        Requests & Bibliothèque \ac{HTTP}. & Envoi du rapport par HTTP, en alternative. \\
-        \bottomrule
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \rowcolor{primary}
+        \textcolor{white}{\textbf{Module}} &
+        \textcolor{white}{\textbf{Exécuté sur}} &
+        \textcolor{white}{\textbf{Rôle dans le projet}} \\
+        \hline
+        \rowcolor{lightgray}
+        \texttt{subprocess} & Guest Shell &
+        Lancement de la commande \texttt{ping} et analyse du
+        RTT et de la perte de paquets (bibliothèque standard). \\
+        \hline
+        \texttt{cli} & Guest Shell &
+        Module Cisco exécutant des commandes IOS XE sur l'hôte :
+        CPU, mémoire, uptime et interfaces. \\
+        \hline
+        \rowcolor{lightgray}
+        \texttt{re}, \texttt{csv}, \texttt{os} & Guest Shell &
+        Analyse des sorties de commandes, écriture du rapport CSV
+        et rotation des fichiers (bibliothèque standard). \\
+        \hline
+        Paramiko & Poste de supervision &
+        Connexion \ac{SSH} au routeur. \\
+        \hline
+        \rowcolor{lightgray}
+        \texttt{scp} & Poste de supervision &
+        Téléchargement des rapports par \ac{SCP}, au-dessus de Paramiko. \\
+        \hline
+        reportlab & Poste de supervision &
+        Génération des rapports PDF. \\
+        \hline
     \end{tabularx}
     \caption{Modules Python utilisés par la solution.}
     \label{tab:bibliotheques}
 \end{table}
+
+
+Paramiko doit être utilisé en version inférieure à~4 : les versions plus récentes ont supprimé
+les algorithmes que connaît IOS XE 16.6 (chapitre~\ref{chap:realisation}). La bibliothèque
+Requests, envisagée au départ pour un envoi par HTTP, n'est finalement pas utilisée.
 
 %--------------------------------------------------------------------------------------------------------
 \section{Interfaces Loopback et protocoles}
@@ -98,10 +168,10 @@ n'est pas désactivée administrativement, ce qui en fait une adresse logique st
 identifier un équipement et le tester.
 
 Conformément au cahier des charges, trois interfaces Loopback, chacune avec une adresse \ac{IP}
-distincte, sont configurées sur l'équipement cible. Le script teste leur accessibilité par la
-commande \texttt{ping} depuis le Guest Shell (figure~\ref{fig:loopback_ping}) et relève pour
-chacune le résultat (joignable ou non), le temps aller-retour (RTT) et le taux de perte de
-paquets.
+distincte (1.1.1.1, 2.2.2.2 et 3.3.3.3), sont configurées sur l'équipement cible. Le script
+teste leur accessibilité par la commande \texttt{ping} depuis le Guest Shell
+(figure~\ref{fig:loopback_ping}) et relève pour chacune le résultat (joignable ou non), le
+temps aller-retour (RTT) et le taux de perte de paquets.
 
 \begin{figure}[H]
     \centering
@@ -109,68 +179,6 @@ paquets.
     \caption{Processus de test de connectivité vers les interfaces Loopback.}
     \label{fig:loopback_ping}
 \end{figure}
-
-% \begin{figure}[H]
-% \centering
-% \resizebox{width = 0.8\textwidth}{!}{%
-% \begin{tikzpicture}[
-%     every node/.style={font=\footnotesize},
-%     box/.style={
-%         rectangle, rounded corners=3pt, draw=primary, thick,
-%         fill=primary!10, text width=2.6cm, align=flush center,
-%         minimum height=1cm, inner sep=4pt
-%     },
-%     bigbox/.style={
-%         rectangle, rounded corners=3pt, thick,
-%         minimum width=5.4cm, minimum height=1.35cm
-%     },
-%     texte/.style={align=flush center, text width=3.9cm, inner sep=0pt},
-%     lien/.style={primary, thick},
-%     arr/.style={lien, -Stealth}
-% ]
-
-% % Équipement réseau
-% \node[bigbox, draw=primary, fill=primary] (equip) at (0,0) {};
-% \node[texte, white] at (0,0)
-%     {{\small\bfseries Équipement réseau}\\(Routeur / Commutateur L3)};
-
-% % Interfaces Loopback
-% \node[box] (lo0) at (-3.5,-2.1) {\textbf{Loopback0}\\10.0.0.1};
-% \node[box, fill=white] (lo1) at (0,-2.1) {\textbf{Loopback1}\\10.0.0.2};
-% \node[box] (lo2) at (3.5,-2.1) {\textbf{Loopback2}\\10.0.0.3};
-
-% % Tests Ping
-% \node[bigbox, draw=green!50!black, fill=green!10] (ping) at (0,-4.4) {};
-% \node[texte] at (0,-4.4)
-%     {{\small\bfseries Tests Ping}\\
-%      \textit{(Envoi des requêtes ICMP\\et analyse des réponses)}};
-
-% % Script Python
-% \node[bigbox, draw=violet, fill=violet!12] (script) at (0,-6.5) {};
-% \node[texte] at (0,-6.5)
-%     {{\small\bfseries Script Python}\\
-%      \textbf{(Cisco Guest Shell)}\\
-%      \textit{Lance les commandes Ping}};
-
-% % Équipement -> Loopbacks
-% \draw[lien] (equip.south) -- (0,-1.15);
-% \draw[arr]  (0,-1.15) -| (lo0.north);
-% \draw[arr]  (0,-1.15) -| (lo2.north);
-% \draw[arr]  (0,-1.15) -- (lo1.north);
-
-% % Liaisons en pointillés
-% \draw[lien, dashed] (lo0.south) |- (0,-3.2);
-% \draw[lien, dashed] (lo2.south) |- (0,-3.2);
-
-% % Script -> Ping -> Loopback1
-% \draw[arr] (script.north) -- (ping.south);
-% \draw[arr] (ping.north) -- (lo1.south);
-
-% \end{tikzpicture}%
-% }
-% \caption{Principe des tests Ping automatisés par un script Python.}
-% \label{fig:tests_ping_python}
-% \end{figure}
 
 \begin{remarque}
 Une interface Loopback active n'est pas forcément joignable : le routage doit permettre d'atteindre
@@ -180,128 +188,407 @@ pas nécessairement que l'équipement est hors service.
 
 \subsection{Protocoles de transfert des rapports}
 
-Quatre protocoles peuvent transférer le rapport vers la machine de supervision : \ac{SCP} et
-SFTP, tous deux fondés sur \ac{SSH} et donc chiffrés et authentifiés ; \ac{FTP}, qui ne chiffre
+Quatre protocoles peuvent transférer le rapport vers le poste de supervision : \ac{SCP} et
+\ac{SFTP}, tous deux fondés sur \ac{SSH} et donc chiffrés et authentifiés ; \ac{FTP}, qui ne chiffre
 ni les données ni les identifiants dans sa version classique ; et \ac{HTTP}, utilisable par une
 requête \texttt{POST} et à sécuriser par HTTPS. Le tableau~\ref{tab:protocoles_transfert} les
 compare.
 
+% \begin{table}[H]
+%     \centering
+%     \renewcommand{\arraystretch}{1.3}
+%     \begin{tabularx}{\textwidth}{l X X}
+%         \toprule
+%         \textbf{Protocole} & \textbf{Sécurité} & \textbf{Utilisation dans le projet} \\
+%         \midrule
+%         SCP & Chiffrement et authentification via SSH. & \textbf{Retenu} : serveur intégré à
+%         IOS XE, client Paramiko et \texttt{scp} sur le poste de supervision. \\
+%         SFTP & Chiffrement et authentification via SSH. & Écarté : IOS XE 16.6 n'a pas de
+%         serveur SFTP, et le poste de supervision ne permet pas d'en installer un. \\
+%         FTP & Aucun chiffrement dans sa version classique. & Déconseillé. \\
+%         HTTP & Non chiffré ; HTTPS ajoute le chiffrement TLS. & Non utilisé. \\
+%         \bottomrule
+%     \end{tabularx}
+%     \caption{Comparaison des protocoles de transfert de fichiers.}
+%     \label{tab:protocoles_transfert}
+% \end{table}
+
+
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{l X X}
-        \toprule
-        \textbf{Protocole} & \textbf{Sécurité} & \textbf{Utilisation dans le projet} \\
-        \midrule
-        SCP & Chiffrement et authentification via SSH. & Possible, non retenu. \\
-        SFTP & Chiffrement et authentification via SSH. & \textbf{Méthode principale}, avec Paramiko. \\
-        FTP & Aucun chiffrement dans sa version classique. & Déconseillé. \\
-        HTTP & Non chiffré ; HTTPS ajoute le chiffrement TLS. & Alternative, avec Requests. \\
-        \bottomrule
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \rowcolor{primary}
+        \textcolor{white}{\textbf{Protocole}} &
+        \textcolor{white}{\textbf{Sécurité}} &
+        \textcolor{white}{\textbf{Utilisation dans le projet}} \\
+        \hline
+        \rowcolor{lightgray}
+        SCP & Chiffrement et authentification via SSH. &
+        serveur intégré à IOS XE, client Paramiko et
+        \texttt{scp} sur le poste de supervision. \\
+        \hline
+        SFTP & Chiffrement et authentification via SSH. &
+        Écarté : IOS XE 16.6 n'a pas de serveur SFTP, et le poste de supervision
+        ne permet pas d'en installer un. \\
+        \hline
+        \rowcolor{lightgray}
+        FTP & Aucun chiffrement dans sa version classique. &
+        Déconseillé. \\
+        \hline
+        HTTP & Non chiffré ; HTTPS ajoute le chiffrement TLS. &
+        Non utilisé. \\
+        \hline
     \end{tabularx}
     \caption{Comparaison des protocoles de transfert de fichiers.}
     \label{tab:protocoles_transfert}
 \end{table}
 
-\textbf{Choix retenu :} SFTP, car il est chiffré, s'implémente avec Paramiko et ne demande qu'un
-serveur OpenSSH sur la machine de supervision. HTTP reste une solution de repli.
+
+\textbf{Choix retenu :} SCP, selon un mode de \textbf{récupération} : le routeur écrit ses
+rapports sur sa mémoire \textit{bootflash} et le poste de supervision vient les chercher par
+SSH. Ce mode ne demande ni serveur ni règle de pare-feu sur le poste de supervision, ni droits
+d'administrateur. Il remplace l'envoi par SFTP, initié par le routeur, qui était prévu au
+départ ; les raisons de ce changement sont détaillées au chapitre~\ref{chap:realisation}
+(section~\ref{sec:maquette}).
 
 %--------------------------------------------------------------------------------------------------------
+\section{Équipement et outils d'administration}
+\label{sec:equipement_outils}
+
+\subsection{Le routeur Cisco ISR 4451-X}
+\label{sec:isr4451}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/router_4451.jpg}
+    \caption{Routeur Cisco ISR 4451-X.}
+    \label{fig:router_4451}
+\end{figure}
+
+Le routeur utilisé pour la réalisation est un Cisco ISR 4451-X, de la famille des routeurs à
+services intégrés \textit{ISR 4000}. Cette famille est présentée au chapitre~\ref{chap:contexte}
+parmi les équipements du réseau RINAM (tableau~\ref{tab:equipements_cisco_rinam}), et elle
+figure parmi les plateformes IOS XE capables d'héberger Guest Shell. Le routeur de l'étude est
+un équipement de maquette, distinct des routeurs en exploitation : il permet de développer et de
+tester la solution sans risque pour le réseau opérationnel.
+
+Le tableau~\ref{tab:caracteristiques_isr} récapitule les caractéristiques de l'équipement.
+
+% \begin{table}[H]
+%     \centering
+%     \renewcommand{\arraystretch}{1.3}
+%     \begin{tabularx}{\textwidth}{l X}
+%         \toprule
+%         \textbf{Caractéristique} & \textbf{Valeur} \\
+%         \midrule
+%         Modèle & Cisco ISR 4451-X \\
+%         Système d'exploitation & Cisco IOS XE 16.6.6 (\textit{Everest}), non mis à jour \\
+%         Mémoire & 4~Go de RAM (environ 3,8~Go disponibles pour le processeur de contrôle) \\
+%         Stockage & \textit{bootflash} de 7,2~Go, dont environ 4,1~Go libres \\
+%         Nom de l'équipement & \texttt{ISR4451} (initialement \texttt{Router}) \\
+%         Ports utilisés & Port console (administration), GigabitEthernet0/0/0 (port dédié au
+%         réseau local) \\
+%         Autres ports & GigabitEthernet0/0/1 à 0/0/3, désactivés et non câblés \\
+%         Interfaces logiques & Loopback1 à 3 (cibles de test), VirtualPortGroup0 (liaison avec
+%         Guest Shell) \\
+%         \bottomrule
+%     \end{tabularx}
+%     \caption{Caractéristiques du routeur utilisé.}
+%     \label{tab:caracteristiques_isr}
+% \end{table}
+
+
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \rowcolor{primary}
+        \textcolor{white}{\textbf{Caractéristique}} &
+        \textcolor{white}{\textbf{Valeur}} \\
+        \hline
+        \rowcolor{lightgray}
+        Modèle & Cisco ISR 4451-X \\
+        \hline
+        Système d'exploitation & Cisco IOS XE 16.6.6 (\textit{Everest}), non mis à jour \\
+        \hline
+        \rowcolor{lightgray}
+        Mémoire & 4~Go de RAM (environ 3,8~Go disponibles pour le processeur de contrôle) \\
+        \hline
+        Stockage & \textit{bootflash} de 7,2~Go, dont environ 4,1~Go libres \\
+        \hline
+        \rowcolor{lightgray}
+        Nom de l'équipement & \texttt{ISR4451} (initialement \texttt{Router}) \\
+        \hline
+        Ports utilisés & Port console (administration), GigabitEthernet0/0/0 (port dédié au
+        réseau local) \\
+        \hline
+        \rowcolor{lightgray}
+        Autres ports & GigabitEthernet0/0/1 à 0/0/3, désactivés et non câblés \\
+        \hline
+        Interfaces logiques & Loopback1 à 3 (cibles de test), VirtualPortGroup0 (liaison avec
+        Guest Shell) \\
+        \hline
+    \end{tabularx}
+    \caption{Caractéristiques du routeur utilisé.}
+    \label{tab:caracteristiques_isr}
+\end{table}
+
+Le routeur offre les trois fonctions dont la solution a besoin : l'hébergement d'applications
+par IOx et Guest Shell, la planification par EEM et les serveurs SSH et SCP, qui permettent au
+poste de supervision de récupérer les rapports. Il impose toutefois une contrainte forte :
+l'image IOS XE 16.6.6 ne peut pas être mise à jour, ce qui limite Guest Shell à Python~2.7
+(section~\ref{sec:config_gs}).
+
+%\capture{ch2_02_show_version}{Version et caractéristiques du routeur (\texttt{show version}).}{fig:ch2_show_version}
+
+\subsection{Le logiciel PuTTY}
+\label{sec:putty}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.15\textwidth]{figures/putty.png}
+    \caption{Icône de PuTTY.}
+    \label{fig:putty}
+\end{figure}
+
+PuTTY est un client libre pour Windows qui ouvre des sessions de terminal selon plusieurs
+protocoles (SSH, Telnet, liaison série). Dans ce projet, il sert exclusivement à \textbf{la
+liaison série} avec le routeur : le port console du routeur est relié par un câble à un port
+série du poste d'administration, vu par Windows comme \texttt{COM3}. La fenêtre PuTTY affiche
+alors la ligne de commande IOS XE (figure~\ref{fig:ch2_putty}).
+
+Ce choix de la console plutôt que de SSH s'explique par trois raisons :
+\begin{itemize}
+  \item la console reste disponible quand le réseau n'est pas encore configuré, ce qui était le
+        cas du routeur vierge au début du stage ;
+  \item elle ne dépend d'aucune configuration réseau ni d'aucun compte SSH, et reste donc
+        utilisable après une erreur de configuration (adresse IP, AAA) ;
+  \item elle donne accès à tous les messages du routeur (journaux de l'applet EEM, changements
+        d'état des interfaces), qui servent à la validation.
+\end{itemize}
+
+% Les paramètres de la liaison sont les suivants : ligne série \texttt{COM3}, vitesse
+% \aconfirmer{9600 bauds}, 8~bits de données, sans parité, 1~bit d'arrêt, sans contrôle de flux
+% \aconfirmer{à confirmer dans la fenêtre de configuration de PuTTY}. Depuis l'activation de
+% l'AAA locale (section~\ref{sec:ssh_scp}), la console demande un nom d'utilisateur et un mot de
+% passe (compte \texttt{superviseur}). La connexion SSH du poste de supervision, utilisée par
+% les scripts Python pour la récupération des rapports, ne passe pas par PuTTY : elle est établie
+% par la bibliothèque Paramiko.
+
+% Le poste d'administration est la machine de l'unité RINAM, à laquelle le stagiaire accède à
+% distance avec AnyDesk (section~\ref{sec:architecture_solution}). Les captures d'écran de ce
+% rapport proviennent de cette fenêtre PuTTY, sauf celles du poste de supervision (PowerShell et
+% explorateur de fichiers).
+
+%\capture{ch2_01_putty_configuration}{Configuration de la liaison série de PuTTY (port \texttt{COM3}).}{fig:ch2_putty}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{captures/ch2_01_putty_configuration.PNG}
+    \caption{Configuration de la liaison série de PuTTY (port \texttt{COM3}).}
+    \label{fig:ch2_putty}
+\end{figure}
+%--------------------------------------------------------------------------------------------------------
 \section{Architecture de la solution}
+\label{sec:architecture_solution}
 
 \subsection{Architecture globale}
 
 L'environnement de test repose sur deux machines et un routeur Cisco IOS XE. La première
 machine est le poste de l'étudiant. Depuis ce poste, l'accès à distance à la machine installée
-dans l'unité RINAM est réalisé avec l'application AnyDesk. La machine de l'unité RINAM sert
-ensuite de poste d'administration : elle se connecte au routeur Cisco IOS XE à l'aide de
-PuTTY.
+dans l'unité RINAM est réalisé avec l'application AnyDesk. La machine de l'unité RINAM joue
+deux rôles : poste d'administration, qui se connecte à la console du routeur avec PuTTY, et
+poste de supervision, qui récupère les rapports, les convertit en PDF et les archive.
 
 Le routeur constitue l'équipement testé. Trois interfaces Loopback y sont configurées afin
-de servir de cibles aux tests de connectivité. Dans le cadre de la solution étudiée, le script
-Python exécuté dans Cisco Guest Shell lance les tests Ping vers les adresses IP de ces trois
-interfaces et relève leurs résultats. PuTTY permet d'accéder au routeur et de le configurer ;
-AnyDesk assure l'accès à la machine de l'unité RINAM.
+de servir de cibles aux tests de connectivité. Le script Python exécuté dans Cisco Guest Shell
+lance les tests Ping vers les adresses IP de ces trois interfaces, relève l'état du routeur et
+écrit un rapport sur la \textit{bootflash}. Le poste de supervision vient ensuite chercher ce
+rapport en SCP par le port GigabitEthernet0/0/0.
 
-La figure~\ref{fig:architecture_solution} présente les machines, les outils de connexion
-et l'équipement concernés.
+La figure~\ref{fig:architecture_solution} présente cette architecture sous la forme d'un
+diagramme de blocs internes SysML (\emph{Internal Block Diagram}, IBD). Dans ce diagramme, un
+bloc représente un équipement ou un poste, une partie représente un élément qu'il contient
+(script, service ou interface), un petit carré noir représente un port, et une flèche
+représente un flux de données.
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/architecture_globale_solution.png}
-    \caption{Architecture globale de la solution de supervision.}
-    \label{fig:architecture_solution}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blk/.style={rectangle, draw=primary, thick, fill=primary!5},
+  part/.style={rectangle, draw=primary, thick, fill=white, text width=2.9cm,
+               minimum height=1.1cm, align=center, inner sep=3pt},
+  port/.style={rectangle, draw=primary, fill=primary, minimum size=0.22cm, inner sep=0pt},
+  flow/.style={-{Stealth[length=2.5mm]}, thick, primary},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt}]
+
+  % Cadre du diagramme
+  \draw[thick] (-0.6,0.9) rectangle (16.5,-9.4);
+  \node[anchor=north west, draw, fill=white, font=\scriptsize\bfseries]
+       at (-0.6,0.9) {ibd [block] Solution de supervision};
+
+  % Bloc : poste de supervision
+  \draw[blk] (0,0) rectangle (4.6,-8.4);
+  \node[align=center] at (2.3,-0.65)
+       {«block»\\\textbf{Poste de supervision}\\\scriptsize Windows, Python 3, 192.168.2.29};
+  \node[part] (rec) at (2.3,-2.4) {«part»\\\texttt{recuperer\_csv.py}};
+  \node[part] (pdf) at (2.3,-4.8) {«part»\\\texttt{csv\_vers\_pdf.py}};
+  \node[part] (put) at (2.3,-7.2) {«part»\\PuTTY};
+
+  % Bloc : routeur
+  \draw[blk] (7.4,0) rectangle (15.9,-8.4);
+  \node[align=center] at (11.65,-0.65)
+       {«block»\\\textbf{Routeur ISR4451}\\\scriptsize IOS XE 16.6.6, Gi0/0/0 = 192.168.2.253};
+  \node[part] (scp) at (9.4,-2.4)  {«part»\\Serveur SSH/SCP};
+  \node[part] (bf)  at (9.4,-4.8)  {«part»\\Bootflash\\\scriptsize (rapports CSV)};
+  \node[part] (eem) at (14.2,-2.4) {«part»\\Applet EEM};
+  \node[part] (gs)  at (14.2,-4.8) {«part»\\Guest Shell\\\scriptsize \texttt{supervision.py}};
+  \node[part] (lo)  at (14.2,-7.2) {«part»\\Loopback1 à 3\\\scriptsize 1.1.1.1, 2.2.2.2, 3.3.3.3};
+
+  % Ports
+  \node[port] (nic)  at (4.6,-2.4) {};
+  \node[port] (gi)   at (7.4,-2.4) {};
+  \node[port] (com)  at (4.6,-7.2) {};
+  \node[port] (cons) at (7.4,-7.2) {};
+  \node[font=\scriptsize, anchor=north west] at (4.7,-2.6) {NIC};
+  \node[font=\scriptsize, anchor=north east] at (7.3,-2.6) {Gi0/0/0};
+  \node[font=\scriptsize, anchor=north west] at (4.7,-7.4) {COM3};
+  \node[font=\scriptsize, anchor=north east] at (7.3,-7.4) {console};
+
+  % Connexions internes aux blocs
+  \draw[thick, primary] (rec.east) -- (nic);
+  \draw[thick, primary] (gi) -- (scp.west);
+  \draw[thick, primary] (put.east) -- (com);
+
+  % Flux entre les blocs
+  \draw[flow] (gi) -- node[lbl, above] {«flow» SCP} (nic);
+  \draw[thick, primary] (com) -- node[lbl, above] {liaison série} (cons);
+
+  % Flux internes
+  \draw[flow] (rec.south) -- node[lbl, right] {CSV} (pdf.north);
+  \draw[flow] (eem.south) -- node[lbl, right] {déclenche (60 s)} (gs.north);
+  \draw[flow] (gs.south) -- node[lbl, right] {ICMP} (lo.north);
+  \draw[flow] (gs.west) -- node[lbl, above] {écrit le CSV} (bf.east);
+  \draw[flow] (bf.north) -- node[lbl, right] {lu par} (scp.south);
+\end{tikzpicture}}
+\caption{Architecture de la solution : diagramme de blocs internes SysML.}
+\label{fig:architecture_solution}
 \end{figure}
 
 Cette architecture distingue les accès d'administration des tests automatisés. AnyDesk
 permet de prendre la main sur la machine de l'unité RINAM, tandis que PuTTY établit une
-session vers le routeur. Les tests de connectivité des trois Loopback sont exécutés par le
-script Python dans Guest Shell, conformément à l'objectif du stage. Les adresses IP des
-interfaces Loopback sont à renseigner selon la configuration retenue sur le routeur.
+session vers la console du routeur. Les tests de connectivité des trois Loopback sont exécutés
+par le script Python dans Guest Shell, conformément à l'objectif du stage. Guest Shell accède
+au réseau local par VirtualPortGroup0, le NAT et le port dédié GigabitEthernet0/0/0
+(chapitre~\ref{chap:realisation}), mais les rapports ne passent pas par ce chemin : c'est le
+poste de supervision qui les récupère.
 
-\subsection{Maquette et équipement réel}
+\subsection{Environnement de test et choix de réalisation}
 
-Aucun équipement IOS XE n'étant disponible pour le développement, la solution est mise au point
-sur une maquette VMware, dont les éléments correspondent à ceux d'un déploiement réel
-(tableau~\ref{tab:maquette_reel}). Le code étant unique, il détecte son environnement par la
-présence du module \texttt{cli} : en son absence, la collecte locale est simplement signalée comme
-indisponible, ou simulée par un faux module \texttt{cli}.
+Aucun équipement du réseau RINAM en exploitation n'est utilisé pour le développement : la
+solution est mise au point sur un routeur ISR 4451-X de maquette (section~\ref{sec:isr4451}).
+Le script étant unique, il détecte son environnement par la présence du module \texttt{cli} : en
+son absence, la collecte locale renvoie des valeurs vides au lieu de provoquer une erreur. Le
+tableau~\ref{tab:choix_realisation} résume les choix retenus.
+
+% \begin{table}[H]
+%     \centering
+%     \renewcommand{\arraystretch}{1.3}
+%     \begin{tabularx}{\textwidth}{l X}
+%         \toprule
+%         \textbf{Élément} & \textbf{Choix retenu} \\
+%         \midrule
+%         Sonde & Guest Shell du routeur ISR 4451-X, sous Python~2.7 \\
+%         Cibles testées & Loopback1 à 3 (1.1.1.1, 2.2.2.2 et 3.3.3.3), par \texttt{ping} \\
+%         Collecte de l'état & Module \texttt{cli} : CPU, mémoire, uptime et interfaces \\
+%         Planification & Applet EEM : 60 s pendant les tests, 300 s prévus en exploitation \\
+%         Rapport & CSV sur la \textit{bootflash} du routeur, PDF sur le poste de supervision \\
+%         Transport & Récupération par SCP, toutes les 30 s, par le poste de supervision \\
+%         Poste de supervision & PC Windows de l'unité RINAM, Python~3, sans droits
+%         d'administrateur \\
+%         \bottomrule
+%     \end{tabularx}
+%     \caption{Choix de réalisation de la solution.}
+%     \label{tab:choix_realisation}
+% \end{table}
+
 
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{l X X}
-        \toprule
-        \textbf{Élément} & \textbf{Déploiement réel (IOS XE)} & \textbf{Maquette (VMware)} \\
-        \midrule
-        Sonde & Guest Shell du routeur & Machine virtuelle Linux \\
-        Équipements supervisés & Routeur, commutateurs, interfaces Loopback & Simulateur SSH et adresses
-        IP multiples sur une machine virtuelle \\
-        Collecte locale & Module \texttt{cli} & Faux module \texttt{cli} (facultatif) \\
-        Planification & Applet EEM ou \texttt{cron} & \texttt{cron} \\
-        Machine de supervision & PC ou serveur SFTP & Machine virtuelle avec OpenSSH \\
-        \bottomrule
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \rowcolor{primary}
+        \textcolor{white}{\textbf{Élément}} &
+        \textcolor{white}{\textbf{Choix retenu}} \\
+        \hline
+        \rowcolor{lightgray}
+        Sonde & Guest Shell du routeur ISR 4451-X, sous Python~2.7 \\
+        \hline
+        Cibles testées & Loopback1 à 3 (1.1.1.1, 2.2.2.2 et 3.3.3.3), par \texttt{ping} \\
+        \hline
+        \rowcolor{lightgray}
+        Collecte de l'état & Module \texttt{cli} : CPU, mémoire, uptime et interfaces \\
+        \hline
+        Planification & Applet EEM : 60 s pendant les tests, 300 s prévus en exploitation \\
+        \hline
+        \rowcolor{lightgray}
+        Rapport & CSV sur la \textit{bootflash} du routeur, PDF sur le poste de supervision \\
+        \hline
+        Transport & Récupération par SCP, toutes les 30 s, par le poste de supervision \\
+        \hline
+        \rowcolor{lightgray}
+        Poste de supervision & PC Windows de l'unité RINAM, Python~3, sans droits
+        d'administrateur \\
+        \hline
     \end{tabularx}
-    \caption{Correspondance entre le déploiement réel et la maquette.}
-    \label{tab:maquette_reel}
+    \caption{Choix de réalisation de la solution.}
+    \label{tab:choix_realisation}
 \end{table}
+
 
 \subsection{Flux des données}
 
-Une exécution suit la séquence suivante (figure~\ref{fig:flux_donnees}) :
+Une exécution suit la séquence suivante (voir aussi la figure~\ref{fig:chaine} du
+chapitre~\ref{chap:realisation}) :
 
 \begin{enumerate}
-    \item l'applet EEM ou \texttt{cron} déclenche le script dans le Guest Shell ;
-    \item le script charge la liste des équipements et les seuils depuis le fichier de
-    configuration ;
-    \item il envoie les requêtes (ping, puis SSH) et récupère les résultats ;
-    \item il calcule l'état et le score de chaque équipement ;
-    \item il enregistre le rapport horodaté (CSV) et en conserve une copie locale ;
-    \item il transmet le rapport à la machine de supervision par SFTP, avec plusieurs tentatives
-    en cas d'échec ; les erreurs sont consignées dans un fichier journal.
+    \item l'applet EEM déclenche le script dans le Guest Shell ;
+    \item le script teste par \texttt{ping} les trois Loopback (cinq requêtes chacune) et relève
+    le RTT moyen et la perte de paquets ;
+    \item il interroge IOS XE par le module \texttt{cli} pour relever le CPU, la mémoire,
+    l'uptime et l'état des interfaces ;
+    \item il calcule un score de santé global et l'état correspondant ;
+    \item il écrit le rapport horodaté au format CSV sur la \textit{bootflash}, par un fichier
+    temporaire renommé ensuite, ne conserve que les 10 derniers rapports et consigne les
+    événements dans un fichier journal ;
+    \item le poste de supervision se connecte au routeur par SSH toutes les 30 secondes, liste
+    les rapports et télécharge les nouveaux par SCP ;
+    \item il convertit chaque rapport en PDF (logo, score, tableaux et courbes d'évolution) et
+    ne conserve lui aussi que les 10 derniers.
 \end{enumerate}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/organisation_flux_donnees.png}
-    \caption{Organisation des échanges et flux des données de supervision.}
-    \label{fig:flux_donnees}
-\end{figure}
 
 \subsection{Hypothèses et limites}
 
-L'architecture suppose que chaque équipement dispose d'une adresse \ac{IP} joignable depuis le
-routeur, qu'un accès SSH est configuré pour la collecte détaillée, et que le Guest Shell peut
-atteindre à la fois les équipements et la machine de supervision. Elle présente deux limites : le
-routeur hôte est un point unique de défaillance, et la sonde ne distingue pas la panne d'un
-équipement de la coupure du lien qui le relie au routeur. Dans un réseau plus grand, une plateforme
-centralisée (SNMP, Zabbix, LibreNMS) serait préférable ; la solution décrite en est une variante
-embarquée, adaptée à un petit réseau.
+L'architecture suppose que le poste de supervision dispose d'une adresse \ac{IP} joignable du
+routeur par le port dédié, que SSH et SCP sont configurés sur le routeur avec un compte de
+niveau~15, et que le Guest Shell atteint le réseau local par le NAT. Elle présente deux
+limites : le routeur hôte est un point unique de défaillance, et la sonde ne distingue pas la
+panne d'un équipement de la coupure du lien qui le relie au routeur. Dans un réseau plus grand,
+une plateforme centralisée (SNMP, Zabbix, LibreNMS) serait préférable ; la solution décrite en
+est une variante embarquée, adaptée à un petit réseau.
 
 %--------------------------------------------------------------------------------------------------------
 \section{Conclusion}
 
-Ce chapitre a présenté Cisco IOS XE, l'environnement Guest Shell, les bibliothèques Python et les
-protocoles retenus, puis l'architecture de la solution : une sonde Python dans le Guest Shell, qui
-teste les interfaces Loopback, collecte l'état des équipements et envoie un rapport par SFTP. Le
-chapitre suivant décrit la maquette, la configuration de Guest Shell et le développement du script.
+Ce chapitre a présenté Cisco IOS XE, l'environnement Guest Shell, les bibliothèques Python et
+les protocoles retenus, puis le routeur ISR 4451-X, le logiciel PuTTY et l'architecture de la
+solution : une sonde Python dans le Guest Shell, qui teste les interfaces Loopback, relève
+l'état du routeur et écrit un rapport que le poste de supervision récupère par SCP. Le chapitre
+suivant décrit la réalisation, depuis la configuration de Guest Shell jusqu'au script.

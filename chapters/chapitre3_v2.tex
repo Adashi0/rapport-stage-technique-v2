@@ -330,7 +330,7 @@ et n'est pas pénalisée.
 
 \subsection{Génération du rapport}
 
-Chaque exécution produit un fichier \texttt{rapport\_AAAAMMJJ\_HHMMSS.csv} dans le dossier
+Chaque exécution produit un fichier \texttt{rapport\_AAAAMMJJ\_HHMMSS.csv} dans le dossier\\
 \texttt{bootflash:supervision/rapports/}. Le séparateur « ; » facilite son ouverture dans
 Excel. Le fichier comporte deux sections séparées par une ligne vide :
 \begin{itemize}
@@ -353,7 +353,7 @@ figure~\ref{fig:ch3_16} le contenu du rapport produit.
 
 \subsection{Planification par EEM}
 
-L'exécution périodique est confiée à une applet EEM du routeur. Le paramètre \texttt{maxrun}
+L'exécution périodique est confiée à une applet \ac{EEM} du routeur. Le paramètre \texttt{maxrun}
 laisse au script le temps de terminer, la limite par défaut étant de 20~secondes. Il reste
 inférieur à l'intervalle, afin que deux exécutions ne se chevauchent jamais. La commande
 \texttt{event manager session cli username} permet à EEM d'exécuter des commandes une fois
@@ -458,7 +458,6 @@ en une seule opération, pour que le convertisseur ne voie jamais un fichier par
 def telecharger(nom, destination):
     client = connecter()
     try:
-        # sanitize : IOS refuse les guillemets que le module ajoute par defaut
         with SCPClient(client.get_transport(), sanitize=lambda chemin: chemin,
                        socket_timeout=30) as scp:
             scp.get(DOSSIER_ROUTEUR + nom, destination)

@@ -33,26 +33,75 @@ simulées par la commande \texttt{shutdown} sur une interface Loopback, ce qui r
 injoignable sans toucher au reste du routeur. Le port GigabitEthernet0/0/0 n'est jamais coupé,
 car il assure l'accès au routeur. Le tableau~\ref{tab:scenarios} récapitule les scénarios.
 
+% \begin{table}[H]
+% \centering
+% \begin{tabularx}{\textwidth}{c X X X}
+% \toprule
+% \textbf{N°} & \textbf{Scénario} & \textbf{Résultat attendu} & \textbf{Résultat obtenu} \\
+% \midrule
+% 1 & Fonctionnement normal & Score 100, état \emph{Bon} & Conforme (figure~\ref{fig:ch4_02}) \\
+% 2 & Une cible en panne (Loopback2 en \texttt{shutdown}) & Ping en échec, score 75, \emph{Avertissement} & Conforme (figures~\ref{fig:ch4_03} à~\ref{fig:ch4_05}) \\
+% 3 & Deux cibles en panne (Loopback1 et 2) & Score 50, \emph{Avertissement} & Conforme (figure~\ref{fig:ch4_09}) \\
+% 4 & Rétablissement (\texttt{no shutdown}) & Retour au score 100 & Conforme (figure~\ref{fig:ch4_06}) \\
+% 5 & Mot de passe erroné & Échec signalé, sans plantage & Conforme (figure~\ref{fig:ch4_08}) \\
+% 6 & Routeur injoignable & Échec signalé, sans plantage & Conforme (figure~\ref{fig:ch4_10}) \\
+% 7 & Dégradation du réseau (\texttt{tc netem}) & Délai ajouté sur Guest Shell & Impossible (figure~\ref{fig:ch4_07}) \\
+% \bottomrule
+% \end{tabularx}
+% \caption{Scénarios de test.}
+% \label{tab:scenarios}
+% \end{table}
+
+
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{c X X X}
-\toprule
-\textbf{N°} & \textbf{Scénario} & \textbf{Résultat attendu} & \textbf{Résultat obtenu} \\
-\midrule
-1 & Fonctionnement normal & Score 100, état \emph{Bon} & Conforme (figure~\ref{fig:ch4_02}) \\
-2 & Une cible en panne (Loopback2 en \texttt{shutdown}) & Ping en échec, score 75, \emph{Avertissement} & Conforme (figures~\ref{fig:ch4_03} à~\ref{fig:ch4_05}) \\
-3 & Deux cibles en panne (Loopback1 et 2) & Score 50, \emph{Avertissement} & Conforme (figure~\ref{fig:ch4_09}) \\
-4 & Rétablissement (\texttt{no shutdown}) & Retour au score 100 & Conforme (figure~\ref{fig:ch4_06}) \\
-5 & Mot de passe erroné & Échec signalé, sans plantage & Conforme (figure~\ref{fig:ch4_08}) \\
-6 & Routeur injoignable & Échec signalé, sans plantage & Conforme (figure~\ref{fig:ch4_10}) \\
-7 & Dégradation du réseau (\texttt{tc netem}) & Délai ajouté sur Guest Shell & Impossible (figure~\ref{fig:ch4_07}) \\
-\bottomrule
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|c|X|X|X|}
+\hline
+\rowcolor{primary}
+\textcolor{white}{\textbf{N°}} &
+\textcolor{white}{\textbf{Scénario}} &
+\textcolor{white}{\textbf{Résultat attendu}} &
+\textcolor{white}{\textbf{Résultat obtenu}} \\
+\hline
+\rowcolor{lightgray}
+1 & Fonctionnement normal & Score 100, état \emph{Bon} &
+Conforme (figure~\ref{fig:ch4_02}) \\
+\hline
+2 & Une cible en panne (Loopback2 en \texttt{shutdown}) &
+Ping en échec, score 75, \emph{Avertissement} &
+Conforme (figures~\ref{fig:ch4_03} à~\ref{fig:ch4_05}) \\
+\hline
+\rowcolor{lightgray}
+3 & Deux cibles en panne (Loopback1 et 2) &
+Score 50, \emph{Avertissement} &
+Conforme (figure~\ref{fig:ch4_09}) \\
+\hline
+4 & Rétablissement (\texttt{no shutdown}) &
+Retour au score 100 &
+Conforme (figure~\ref{fig:ch4_06}) \\
+\hline
+\rowcolor{lightgray}
+5 & Mot de passe erroné &
+Échec signalé, sans plantage &
+Conforme (figure~\ref{fig:ch4_08}) \\
+\hline
+6 & Routeur injoignable &
+Échec signalé, sans plantage &
+Conforme (figure~\ref{fig:ch4_10}) \\
+\hline
+\rowcolor{lightgray}
+7 & Dégradation du réseau (\texttt{tc netem}) &
+Délai ajouté sur Guest Shell &
+Impossible (figure~\ref{fig:ch4_07}) \\
+\hline
 \end{tabularx}
 \caption{Scénarios de test.}
 \label{tab:scenarios}
 \end{table}
 
-Une remarque sur les heures : l'horloge du routeur n'est pas synchronisée par NTP et retarde
+
+Une remarque sur les heures : l'horloge du routeur n'est pas synchronisée par \ac{NTP} et retarde
 d'environ deux heures sur celle du PC. Les heures des rapports (routeur) et celles de la
 génération des PDF (PC) diffèrent donc d'autant, et les durées de ce chapitre sont mesurées
 sur une seule horloge ou au chronomètre.
@@ -158,25 +207,70 @@ ordres de grandeur et non des moyennes.
 
 \subsection{Résultats}
 
+% \begin{table}[H]
+% \centering
+% \begin{tabularx}{\textwidth}{l X X}
+% \toprule
+% \textbf{Critère} & \textbf{Méthode manuelle} & \textbf{Méthode automatique} \\
+% \midrule
+% Durée d'un relevé & 3 min (relevé seul, sans le calcul du score) & 16 s (borne haute, voir ci-dessous) \\
+% Erreurs de saisie & 2 commandes refusées (\texttt{show version | include uptime}) & Aucune \\
+% Précision du RTT & 1 ms (résolution du \texttt{ping} IOS) & 0,2 ms (\texttt{ping} Linux) \\
+% Valeurs relevées & CPU 1 \%, mémoire 25,3 \%, 10 interfaces & CPU 1 \%, mémoire 25,3 \%, 10 interfaces \\
+% Calcul du score et de l'état & À faire à la main & Automatique \\
+% Fréquence & À la demande & Toutes les 60 s (réglage de test) \\
+% Traçabilité & Aucune sans copie manuelle & CSV et PDF, 10 derniers rapports \\
+% Présence de l'opérateur & Obligatoire & Inutile \\
+% \bottomrule
+% \end{tabularx}
+% \caption{Comparaison des méthodes manuelle et automatique.}
+% \label{tab:comparaison}
+% \end{table}
+
+
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{l X X}
-\toprule
-\textbf{Critère} & \textbf{Méthode manuelle} & \textbf{Méthode automatique} \\
-\midrule
-Durée d'un relevé & 3 min (relevé seul, sans le calcul du score) & 16 s (borne haute, voir ci-dessous) \\
-Erreurs de saisie & 2 commandes refusées (\texttt{show version | include uptime}) & Aucune \\
-Précision du RTT & 1 ms (résolution du \texttt{ping} IOS) & 0,2 ms (\texttt{ping} Linux) \\
-Valeurs relevées & CPU 1 \%, mémoire 25,3 \%, 10 interfaces & CPU 1 \%, mémoire 25,3 \%, 10 interfaces \\
-Calcul du score et de l'état & À faire à la main & Automatique \\
-Fréquence & À la demande & Toutes les 60 s (réglage de test) \\
-Traçabilité & Aucune sans copie manuelle & CSV et PDF, 10 derniers rapports \\
-Présence de l'opérateur & Obligatoire & Inutile \\
-\bottomrule
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\rowcolor{primary}
+\textcolor{white}{\textbf{Critère}} &
+\textcolor{white}{\textbf{Méthode manuelle}} &
+\textcolor{white}{\textbf{Méthode automatique}} \\
+\hline
+\rowcolor{lightgray}
+Durée d'un relevé & 3 min (relevé seul, sans le calcul du score) &
+16 s (borne haute, voir ci-dessous) \\
+\hline
+Erreurs de saisie & 2 commandes refusées (\texttt{show version | include uptime}) &
+Aucune \\
+\hline
+\rowcolor{lightgray}
+Précision du RTT & 1 ms (résolution du \texttt{ping} IOS) &
+0,2 ms (\texttt{ping} Linux) \\
+\hline
+Valeurs relevées & CPU 1 \%, mémoire 25,3 \%, 10 interfaces &
+CPU 1 \%, mémoire 25,3 \%, 10 interfaces \\
+\hline
+\rowcolor{lightgray}
+Calcul du score et de l'état & À faire à la main &
+Automatique \\
+\hline
+Fréquence & À la demande &
+Toutes les 60 s (réglage de test) \\
+\hline
+\rowcolor{lightgray}
+Traçabilité & Aucune sans copie manuelle &
+CSV et PDF, 10 derniers rapports \\
+\hline
+Présence de l'opérateur & Obligatoire &
+Inutile \\
+\hline
 \end{tabularx}
 \caption{Comparaison des méthodes manuelle et automatique.}
 \label{tab:comparaison}
 \end{table}
+
 
 Les deux méthodes donnent les mêmes valeurs (CPU, mémoire, interfaces), ce qui valide la
 collecte automatique. La figure~\ref{fig:ch4_11} montre le relevé manuel et la
@@ -232,9 +326,6 @@ la présence de l'opérateur, rend les mesures régulières et laisse un histori
         donnait 61~\% lors d'un relevé précédent.
   \item \textbf{Horloge.} Le routeur n'est pas synchronisé par NTP, ce qui décale ses horodatages
         par rapport à ceux du PC.
-  \item \textbf{Messages d'erreur.} Le message « Routeur injoignable » est employé pour toutes les
-        erreurs de connexion, y compris l'authentification.
-  \item \textbf{Mesures.} La comparaison repose sur une seule série par méthode.
 \end{itemize}
 
 \subsection{Améliorations possibles}
